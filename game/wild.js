@@ -52,7 +52,7 @@ Object.assign(Sim.prototype, {
       if (S > this.hillA) this.addHill();
       if (S > this.pudA) { const R = this.RP, p = this.pudA; this.pudA = p + 55 + R() * 120; const a = p + 330; if (!this.busy(a)) for (let i = 0; i < 1 + (R() < .35); i++) this.puds.push({ x: (R() - .5) * 9, a: a + i * 16, w: 1.5 + R() * 1.6, l: 3 + R() * 5 }); }
       if (S > this.padA) { const R = this.RS, p = this.padA; this.padA = p + 230 + R() * 260; const a = p + 320, t = this.turn; if (!this.busy(a) && !(t && a > t.a - 150 && a < t.a + t.len)) this.put('pad', LANES[2 + (R() * 2 | 0)] * .95, a, { kind: 'pad' }); }
-      if (S > this.garA) { const a = this.garA + 300; if (this.busy(a, true) || this.ents.some(o => o.key === 'gate')) this.garA += 40; else { this.garA += 1700 + this.RS() * 900; this.gate(a, LANES[this.RS() * 4 | 0]); } } // garages stand where they stand, hurt or not: the car has to last until the next one
+      if (S > this.garA) { const a = this.garA + 300; if (this.busy(a, true) || this.ents.some(o => o.key === 'gate')) this.garA += 40; else { this.garA += 1700 + this.RS() * 900; this.RS(); this.gate(a); } } // garages stand where they stand, hurt or not: the car has to last until the next one
     }
     this.hills = this.hills.filter(q => q.a + q.l > S - 60); this.puds = this.puds.filter(q => q.a > S - 40 && !(z && q.a > z.a - 20 && q.a < z.a + z.len + 10) && !(this.nz && q.a > this.nz.a - 20)); this.gws = this.gws.filter(g => g > S - 20);
     this.padT -= dt; const c = this.hil(S + 2) - this.hil(S - 2); this.climb = lerp(this.climb, c / 4, 1 - Math.exp(-dt * 10)); if (!this.dead) this.v -= this.climb * 26 * dt; // uphill costs speed, downhill gives it
