@@ -1,0 +1,65 @@
+{
+  "name": "night-chase",
+  "productName": "Night Chase",
+  "version": "2.4.0",
+  "description": "Night Chase",
+  "author": "Night Chase",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "bash build.sh"
+  },
+  "dependencies": {
+    "steamworks.js": "0.4.0"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "game.nightchase",
+    "directories": {
+      "output": "dist",
+      "buildResources": "res"
+    },
+    "npmRebuild": false,
+    "electronLanguages": [
+      "en-US",
+      "he"
+    ],
+    "compression": "maximum",
+    "publish": null,
+    "files": [
+      "main.js",
+      "preload.js",
+      "link.js",
+      "icon.png",
+      "game/**",
+      "!node_modules/steamworks.js/dist/{linux64,osx}",
+      "!node_modules/steamworks.js/dist/linux64/**",
+      "!node_modules/steamworks.js/dist/osx/**",
+      "!**/*.lib",
+      "!**/*.d.ts"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/steamworks.js/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png"
+    },
+    "copyright": "Night Chase",
+    "extraResources": [
+      "store.json"
+    ]
+  }
+}

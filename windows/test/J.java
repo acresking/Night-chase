@@ -1,0 +1,3 @@
+import game.nightchase.Link; import java.io.*; import java.net.*;
+/** the real Link.java of the phone, driven from a terminal */
+public class J { public static void main(String[] a) throws Exception { Link[] l = new Link[1]; l[0] = new Link((t, id, d) -> { System.out.println(t + " " + id + " " + d); System.out.flush(); }, s -> { }); BufferedReader r = new BufferedReader(new InputStreamReader(System.in, "UTF-8")); String s; while ((s = r.readLine()) != null) { if (s.equals("host")) l[0].host(); else if (s.equals("join")) l[0].join(); else if (s.equals("stop")) l[0].stop(); else l[0].send(s); } System.exit(0); } }

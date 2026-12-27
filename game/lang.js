@@ -38,22 +38,23 @@ const EN = {
 const PREF = { get(k) { try { return JSON.parse(localStorage.getItem('nightchase.' + k)) || 'auto'; } catch { return 'auto'; } }, set(k, v) { try { localStorage.setItem('nightchase.' + k, JSON.stringify(v)); } catch { } } };
 const LOOK = {
   lang: PREF.get('lang'), theme: PREF.get('theme'), night: null, own: null, texs: [], subs: [],
-  phone() { let l = this.own; try { l ||= window.Phone?.lang?.(); } catch { } l ||= navigator.languages?.[0] || navigator.language || 'he'; return /^(he|iw)\b/i.test(l) ? 'he' : 'en'; },
+  phone() { let l = this.own; try { l ||= window.Phone?.lang?.(); } catch { } l ||= navigator.languages?.[0] || navigator.language || 'he'; l = String(l).toLowerCase().slice(0, 2); return l === 'iw' ? 'he' : ['he', 'ru', 'ar', 'zh', 'th'].includes(l) ? l : 'en'; },
   dark() { if (this.night != null) return this.night; try { const n = window.Phone?.night?.(); if (n != null) return n; } catch { } return !matchMedia('(prefers-color-scheme:light)').matches; },
   set(k, v) { this[k] = v; PREF.set(k, v); this.apply(); },
   // everything written on the page, and the signs in the city
   apply() {
-    const was = this.now, l = this.now = this.lang === 'auto' ? this.phone() : this.lang, d = document.documentElement, dark = this.theme === 'auto' ? this.dark() : this.theme === 'dark'; d.lang = l; d.dir = l === 'he' ? 'rtl' : 'ltr'; d.classList.toggle('lite', !dark); document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#070b11' : '#eef2f6'); document.title = tr('מרדף לילה'); this.words(document.body);
-    if (was && was !== l) for (const [t, f] of this.texs) { t.image = f().image; t.needsUpdate = true; } for (const f of this.subs) f(was !== l);
+    const was = this.now, l = this.now = this.lang === 'auto' ? this.phone() : this.lang, d = document.documentElement, dark = this.theme === 'auto' ? this.dark() : this.theme === 'dark'; d.lang = l; d.dir = l === 'he' || l === 'ar' ? 'rtl' : 'ltr'; d.classList.toggle('lite', !dark); document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#070b11' : '#eef2f6'); document.title = tr('מרדף לילה'); this.words(document.body);
+    if (was && was !== l) { const paint = () => { for (const [t, f] of this.texs) { t.image = f().image; t.needsUpdate = true; } }; paint(); this.fonts().then(() => this.now === l && paint()); } for (const f of this.subs) f(was !== l);
   },
   words(root) { if (!root) return; if (!this.at) this.at = new WeakMap(); const go = (o, k, get, put) => { let m = this.at.get(o); if (!m) this.at.set(o, m = {}); const v = get(); if (m[k] === undefined && !(v.trim() in EN)) return; if (m[k] === undefined || tr(m[k]) !== v.trim() && v.trim() in EN) m[k] = v.trim(); put(tr(m[k])); };
     const w = document.createTreeWalker(root, 4); let n; while (n = w.nextNode()) { const e = n; if (!e.parentElement.closest('script,style')) go(e, 't', () => e.data, v => e.data = v); } root.querySelectorAll('[aria-label]').forEach(e => go(e, 'a', () => e.getAttribute('aria-label'), v => e.setAttribute('aria-label', v))); },
+  fonts() { try { return Promise.all([document.fonts.load('800 40px Rubik', 'מלון 24/7'), this.now === 'ru' && document.fonts.load('800 40px Rubik', 'Отель'), this.now === 'ar' && document.fonts.load('800 40px Rubik', 'فندق')]).catch(() => { }); } catch { return Promise.resolve(); } }, // letters for the signs of the city
   tex(f) { const t = f(); this.texs.push([t, f]); return t; }
 };
 // tr('text') or tr`text ${value}`; what has no translation comes back as it is
 function tr(s, ...v) {
-  if (typeof s === 'string') return LOOK.now === 'en' ? EN[s] ?? s : s;
-  let k = s.join('{}'), i = 0; if (LOOK.now === 'en') k = EN[k] ?? (console.warn('no English:', k), k); return k.replace(/\{\}/g, () => v[i++]);
+  if (typeof s === 'string') return LOOK.now === 'he' ? s : window.WORDS?.[LOOK.now]?.[s] ?? EN[s] ?? s;
+  let k = s.join('{}'), i = 0; if (LOOK.now !== 'he') k = window.WORDS?.[LOOK.now]?.[k] ?? EN[k] ?? (console.warn('no English:', k), k); return k.replace(/\{\}/g, () => v[i++]);
 }
 LOOK.now = LOOK.lang === 'auto' ? LOOK.phone() : LOOK.lang;
 try { matchMedia('(prefers-color-scheme:light)').addEventListener('change', () => LOOK.apply()); addEventListener('languagechange', () => LOOK.apply()); } catch { }
