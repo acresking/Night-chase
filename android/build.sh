@@ -1,7 +1,7 @@
 #!/bin/bash
 # builds night-chase.apk from the game folder next door
 set -eo pipefail; unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS; cd "$(dirname "$0")"; G=../night-chase; [ -d "$G" ] || G=../game; B=/opt/asdk/build-tools/34.0.0; J=/opt/asdk/platforms/android-34/android.jar; rm -rf out; mkdir -p out/assets/www out/c
-for f in index.html engine.js drift.js samples.js music.js fire.js cars.js sim.js damage.js course.js heights.js seat.js cabin.js boom.js wild.js views.js forks.js trains.js streets.js autos.js feel.js tasks.js sound.js tilt.js game.js icon.png three.min.js rubik-hebrew-wght-normal.woff2 rubik-latin-wght-normal.woff2; do cp "$G/$f" out/assets/www/; done
+for f in index.html engine.js drift.js samples.js music.js ears.js fire.js cars.js sim.js damage.js course.js heights.js seat.js cabin.js boom.js wild.js views.js forks.js trains.js streets.js autos.js feel.js tasks.js sound.js tilt.js game.js icon.png three.min.js rubik-hebrew-wght-normal.woff2 rubik-latin-wght-normal.woff2; do cp "$G/$f" out/assets/www/; done
 APP=$(sed -n 's/^app=//p' play-games.properties | tr -d '[:space:]'); M=AndroidManifest.xml; R=(); X=(); CP=$J; JARS=(); SRC=(src/game/nightchase/*.java)
 $B/aapt2 compile --dir res -o out/r.zip
 if [ -n "$APP" ]; then # with Google Play Games
