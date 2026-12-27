@@ -98,7 +98,7 @@ const wheels = k => WG[k] || (WG[k] = BIKES[k].w.map(w => { const S = BIKES[k].s
     for (const s of S2) { const X = s * w * .5, band = (r0, r1, x, c, o) => { const q = [p(A, MR * r0, x), p(B, MR * r0, x), p(B, MR * r1, x), p(A, MR * r1, x)]; b.quad(...(s > 0 ? q.reverse() : q), c, o); }; if (S === 3) { band(.8, .62, X, DK, { gloss: .9 }); band(.72, .65, X * 1.03, [.25, .85, 1], { glow: 5 }); band(.62, .3, X * .8, [.05, .052, .06], { gloss: .9 }); } else { band(rim + .02, .68, X, S === 0 ? [.15, .85, 1] : S === 1 ? [.5, .51, .55] : CHR, S === 0 ? { glow: 2.2 } : { gloss: 1 }); band(S === 1 ? .36 : .5, S === 1 ? .26 : .34, s * .07, [.45, .46, .48], { gloss: 1 }); } } }
   if (S !== 3) for (let i = 0, m = [5, 14, 9][S]; i < m; i++) { const a = i / m * 6.2832; b.beam([0, 0, 0], p(a, MR * .73, 0), [.024, .007, .017][S], S === 2 ? CHR : [.3, .31, .34], { gloss: .9 }); } b.box(0, 0, 0, .15, .09, .09, [.3, .31, .34], { gloss: .9 }); return b.smooth(.7); }));
 
-const { setCar, palOf, placePal, buildSeat, cabinLive, headSway, resetDrift, stepDrift, did, task, hurt, land, crash } = Sim.prototype;
+const { setCar, palOf, placePal, buildSeat, cabinLive, headSway, resetDrift, stepDrift, did, task, hurt, land, crash, points } = Sim.prototype;
 const fit = (q, w, i, s, n) => { const m = isMoto(n), K = BIKES[n - MOTO]; q.visible = !m || !(i & 1); w.geometry = m ? wheels(n - MOTO)[s.f ? 1 : 0] : s.g; if (m) { q.position.set(0, MR, s.f ? K.f : K.b); w.scale.setScalar(1); } else { q.position.x = s.x; q.position.z = s.z; } };
 Object.assign(Sim.prototype, {
   lean: 0, wa: 0, waV: 0, flip: 0, spinF: 0, moto: 0,
@@ -121,7 +121,7 @@ Object.assign(Sim.prototype, {
   },
   // in the air: a press starts a backflip, and holding on goes round again
   stepFlip(press, dt) {
-    const edge = press && !this.wasF; this.wasF = press; if (!this.moto || this.dead || this.loop || this.fall || !(this.y > 0)) { this.spinF = 0; return; }
+    const edge = press && !this.wasF; this.wasF = press; if (this.moto && this.dead && this.y > 0) { this.flip += 7.5 * dt; return; } if (!this.moto || this.dead || this.loop || this.fall || !(this.y > 0)) { this.spinF = 0; return; }
     const left = (this.vy + Math.sqrt(Math.max(0, this.vy * this.vy + 34 * this.y))) / 17, T = 6.2832, w = 9.2; if (edge && !this.spinF && left > .42) { this.spinF = 1; this.on('whip'); this.on('air'); }
     if (this.spinF) { const n = Math.floor(this.flip / T + 1e-6); this.flip += w * dt; if (Math.floor(this.flip / T + 1e-6) > n) { this.flip = (n + 1) * T; this.e.burst(this.x, .8 + this.y, 0, 16, 'ring', 12); this.on('charge', Math.min(3, n + 1)); if (!press || left < T / w * .95) this.spinF = 0; } }
   },
@@ -130,7 +130,12 @@ Object.assign(Sim.prototype, {
     if (off > .95) { this.on('did', 'head'); this.on('note', { why: 'נחתת על הראש!' }); this.v *= .55; this.shake = Math.max(this.shake, 1); this.on('crash', { x: this.x }); this.e.burst(this.x, .3, 0, 30, 'spark', this.v * .4); this.hurt(20, 'F', 0); }
     else if (n > 0) { this.points([0, 500, 1500, 3000][Math.min(3, n)], ['', 'סלטה!', 'סלטה כפולה!', 'סלטה משולשת!'][Math.min(3, n)]); this.nitro = Math.min(100, this.nitro + 18 * n); this.v += 8 * n; this.kick = 1; this.on('turbo', Math.min(3, n)); for (let i = 0; i < n; i++) this.did('flip'); if (n > 1) this.did('flip2'); }
   },
-  resetDrift() { resetDrift.call(this); this.wa = this.waV = 0; this.tip = 0; this.flip = 0; this.spinF = 0; this.wasF = false; this.shaky = 0; },
+  resetDrift() { resetDrift.call(this); this.wa = this.waV = 0; this.tip = 0; this.flip = 0; this.spinF = 0; this.wasF = false; this.shaky = 0; this.slickT = 0; this.gapS = null; },
+  // how well two narrow tyres hold: less than four wide ones, and hardly at all on water or in a hurry on wet stone
+  grip() { this.slickT = Math.max(0, (this.slickT || 0) - STEP * this.slow); const z = this.zn, in_ = z && this.S > z.a && this.S < z.a + z.len; return (in_ && (z.view || ROOF[z.k]) ? .86 : .7) * (this.slickT > 0 ? .3 : 1); },
+  // past two cars at once, one on each side
+  between(o, dx) { const w = this.gapS; this.gapS = { s: Math.sign(dx), t: this.t, o }; if (this.moto && w && w.o !== o && w.s !== Math.sign(dx) && this.t - w.t < .32) { this.gapS = null; this.points(250, 'בין המכוניות!'); this.nitro = Math.min(100, this.nitro + 12); this.did('gap'); } },
+  points(n, why) { if (this.moto && this.dead) return; return points.call(this, n, why); },
   slip(d, n) { return this.moto ? (d + n) / 2 : this.dr ? d : n; }, // how fast a bend is taken: a motorcycle always leans, a car only when it drifts
   stepDrift(inp, dt) {
     if (!this.moto) return stepDrift.call(this, inp, dt); const e = this.e, press = !!inp.drift; this.stepFlip(press, dt); if (!press) this.tip = 0; const hold = press && !this.tip && !this.dead && !this.y && !this.fall && !this.loop;
@@ -145,7 +150,7 @@ Object.assign(Sim.prototype, {
     } if (!this.dr) this.shaky = 0;
     const late = Math.max(0, this.ch - 4.1), to = this.dr ? .6 + .05 * Math.sin(this.t * 3.1) + late * (.16 + .13 * Math.sin(this.t * 13)) : this.kick > .5 && !this.dead ? .16 * this.kick : 0, was = this.wa; this.waV += ((to - this.wa) * 42 - this.waV * 9) * dt; this.wa += this.waV * dt;
     if (this.wa < 0) { if (was > 0 && this.waV < -1 && !this.y) { this.dipv -= .7; this.shake = Math.max(this.shake, .22); this.on('land', -4); e.burst(this.x, .1, -1, 6, 'spark', this.v * .3); } this.wa = 0; this.waV = Math.max(0, this.waV); } this.wa = Math.min(this.wa, 1.15);
-    this.slide -= dt; const A = this.dead || this.y ? 0 : this.oilT > 0 ? Math.sin(this.oilT * 7.5) * .4 * (this.dd || 1) * Math.min(1, this.oilT * 2) : this.cu * 20 + (this.wayA || 0); this.daV += ((A - this.da) * 88 - this.daV * 13.5) * dt; this.da = clamp(this.da + this.daV * dt, -.8, .8); return hold;
+    this.slide -= dt; const A = this.dead || this.y ? 0 : this.oilT > 0 ? Math.sin(this.oilT * 7.5) * .4 * (this.dd || 1) * Math.min(1, this.oilT * 2) : this.cu * 20 + (this.wayA || 0) + clamp(this.vx * (this.slickT > 0 ? .03 : .011), -.34, .34); this.daV += ((A - this.da) * 88 - this.daV * 13.5) * dt; this.da = clamp(this.da + this.daV * dt, -.8, .8); return hold;
   },
   did(k) { // for the missions a wheelie is worth a drift
     if (k !== 'wheel') { if (k === 'near' && this.moto && this.dr && this.wa > .3) { this.nitro = Math.min(100, this.nitro + 6); this.points(120, 'עקיפה על גלגל אחד!'); } return did.call(this, k); } if (this.dead) return; this.on('did', k); const g = this.goal; if (g && !g.f && g.k === 'drift' && ++g.have >= g.need) this.won();
@@ -157,7 +162,11 @@ Object.assign(Sim.prototype, {
     if (!this.moto || !this.small(o)) return crash.call(this, o, r, dx, cl, vf); if (cl < 5) return false; const boom = this.boost > .5 && cl > 10; this.v = Math.max(Math.max(0, vf) * .9, this.v - cl * .16); this.hurt(boom ? 3 : 6, r > 0 ? 'F' : dx > 0 ? 'R' : 'L', clamp(dx, -1, 1)); this.inv = Math.max(this.inv, 1); this.on('crash', o);
     if (boom) { o.touch = this.t; this.points(300, 'האופנוע התפוצץ!'); this.explode(o.x, o.a, .55); } else this.points(150, 'פריצה'); return true;
   },
-  hurt(n, z, s) { return hurt.call(this, this.moto ? n * 1.25 : n, z, s); }, // it is narrow and slips through, but a hit costs more
+  // it is narrow and slips through, but a hit costs more and throws the light thing about
+  hurt(n, z, s) {
+    if (!this.moto) return hurt.call(this, n, z, s); const h = this.hp, was = this.dead; hurt.call(this, n * 1.5, z, s); if (this.hp >= h || this.script || this.fall || this.loop || this.fr) return; const k = clamp((h - this.hp) / 30, 0, 1), d = Math.sign(s || (z === 'L' ? -1 : z === 'R' ? 1 : this.R() - .5)) || 1;
+    if (this.dead && !was) { this.vy = 5 + Math.min(5, this.v * .06); this.y = Math.max(this.y, .2); this.vx = -d * 7; } else if (k > .3) { this.vx -= d * (4 + 7 * k); this.v *= 1 - .22 * k; this.slickT = .5 + k * .5; if (z === 'F' && !this.y) { this.vy = 2 + 3.4 * k; this.y = .1; this.hop = 1; } }
+  },
   // the view over the handlebars
   buildSeat() {
     if (!isMoto(this.carN)) return buildSeat.call(this); if (this.seat) this.hero.remove(this.seat); const e = this.e, K = this.carN - MOTO, up = [0, .06, .1, 0][K], Y = col('#e89400'), g = this.seat = new THREE.Group(), b = new GB(), o = { gloss: .5 }; this.cab = null; this.springs();

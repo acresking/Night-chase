@@ -1,6 +1,6 @@
 // Names of the places on the signs over the junctions. Also the paint of the cars.
 'use strict';
-const DEST = { tower: 'מגדל', mall: 'קניון', office: 'משרדים', boat: 'נמל', stairs: 'גן העיר', park: 'פארק', coaster: 'לונה פארק', gas: 'תחנת דלק', desert: 'מדבר', mount: 'הרים', rail: 'גשר הרכבת', roofs: 'גגות', metro: 'מטרו', beach: 'ים', city: 'העיר' }, DK_ = Object.keys(DEST);
+const DEST = { tower: 'מגדל', mall: 'קניון', office: 'משרדים', boat: 'נמל', stairs: 'גן העיר', park: 'פארק', coaster: 'לונה פארק', gas: 'תחנת דלק', desert: 'מדבר', mount: 'הרים', rail: 'גשר הרכבת', roofs: 'גגות', metro: 'מטרו', beach: 'ים', city: 'העיר', walk: 'מדרחוב' }, DK_ = Object.keys(DEST);
 const PAINTS = [['צהוב', '#e89400'], ['כחול', '#0a5be0'], ['אדום', '#d01212'], ['ירוק', '#0f9a3c'], ['סגול', '#7a22d8'], ['ורוד', '#e8308c'], ['לבן', '#d8dce0'], ['שחור', '#15171b']];
 let destTex = null; function destPlate() { return destTex || (destTex = LOOK.tex(destDraw)); } function destDraw() { const [c, x] = cv(1024, 1024); x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 1024); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; DK_.forEach((k, i) => { let f = 88; do x.font = `800 ${f -= 4}px Rubik, Arial, sans-serif`; while (x.measureText(tr(DEST[k])).width > 470); x.fillText(tr(DEST[k]), 256 + (i & 1) * 512, 64 + (i >> 1) * 128); }); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
 Object.assign(KINDS, { deco: [0, 0] });

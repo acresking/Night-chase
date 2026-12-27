@@ -106,6 +106,26 @@ function engineLoop(rpm, seed) { // eight cylinders fire in turn into two pipes;
   for (let i = 0; i < N * 3; i++) { const j = i % N, a = b1[i % D1], b = b2[i % D2]; l1 += (a - l1) * .55; l2 += (b - l2) * .4; let v = x[j] - l1 * .5 + l2 * .34; b1[i % D1] = v; b2[i % D2] = v; let s = v * .32; for (const q of B) { q.l += q.w * q.b; const h = v - q.l - q.q * q.b; q.b += q.w * h; s += q.b * q.g; } dc = .996 * (dc + s - px); px = s; y[j] = Math.tanh(dc * 1.25); }
   let e = 0; for (let i = 0; i < N; i++) e += y[i] * y[i]; e = .3 / Math.sqrt(e / N); for (let i = 0; i < N; i++) y[i] *= e; return y;
 }
+// a motorcycle: how many cylinders and when they fire, how the pipe rings
+const BIKE_RPM = [[1900, 3300, 5400, 8200, 12000], [1300, 2200, 3600, 5600, 8400], [800, 1300, 2100, 3200, 4800], [1500, 3000, 5200, 8200, 12500]];
+function bikeLoop(k, rpm) {
+  const r = rnd_(300 + k * 17 + rpm), cyc = Math.max(4, Math.round(.9 * rpm / 120)), N = Math.round(cyc * 120 / rpm * SR), y = new Float32Array(N);
+  if (k === 3) { // an electric motor: a clean whine, the hum of the coils, gears
+    const f0 = cyc * 2 * SR / N, P = [[1, .5], [2, .22], [6, .5], [6.5, .16], [12, .3], [18, .13], [24, .07]]; for (let i = 0; i < N; i++) { let s = 0; for (const [h, v] of P) { const f = Math.round(f0 * h * N / SR) * SR / N; s += Math.sin(6.28318 * f * i / SR + .25 * Math.sin(6.28318 * f0 * i / SR)) * v * (f < 9000 ? 1 : .2); } y[i] = Math.tanh(s * .9); }
+  } else {
+    const F = [[0, .25, .5, .75], [0], [0, .4375]][k], A = [[1, .86, 1.08, .92], [1], [1, .84]][k], hi = Math.min(1, rpm / 12000), x = new Float32Array(N), t1 = [.0008, .0021, .0030][k] * (1 - hi * .35) * SR, t2 = [.0022, .0042, .0060][k] * (1 - hi * .45) * SR;
+    for (let c = 0; c < cyc; c++) F.forEach((o, j) => { const at = Math.round((c + o) * N / cyc), a = A[j] * (.9 + r() * .2), n = t2 * 6 | 0; let lp = 0; for (let i = 0; i < n; i++) { lp += (r() * 2 - 1 - lp) * [.7, .55, .4][k]; x[(at + i) % N] += a * ((1 - Math.exp(-i / 6)) * Math.exp(-i / t1) * (1 - i / t1 * .5) + lp * [.5, .55, .4][k] * Math.exp(-i / t2)); } });
+    const D = [.0021, .0036, .0058][k] * SR | 0, d = new Float32Array(D), B = [[[240, 3, .5], [620, 3, 1], [1350, 3, 1], [2700, 2.5, .7], [4600, 2, .4]], [[130, 3, .22], [330, 3, .8], [760, 3, 1.7], [1700, 2.5, 2.2], [3300, 2, 1.8]], [[75, 3, .14], [155, 3, .3], [360, 3, 1.1], [850, 2.5, 2.1], [2100, 2, 2]]][k].map(([f, q, g]) => ({ w: 2 * Math.sin(Math.PI * f / SR), q: 1 / q, g, l: 0, b: 0 })); let l = 0, dc = 0, px = 0, pv = 0;
+    for (let i = 0; i < N * 3; i++) { const j = i % N; l += (d[i % D] - l) * .6; const v = x[j] - l * .55; d[i % D] = v; let s = (v - pv) * [.35, .9, 1.1][k]; pv = v; /* the edge of every shot: a phone has no bass to play the rest */ for (const q of B) { q.l += q.w * q.b; const h = v - q.l - q.q * q.b; q.b += q.w * h; s += q.b * q.g; } dc = .996 * (dc + s - px); px = s; y[j] = Math.tanh(dc * 1.4); }
+  }
+  let e = 0; for (let i = 0; i < N; i++) e += y[i] * y[i]; e = .3 / Math.sqrt(e / N); for (let i = 0; i < N; i++) y[i] *= e; return y;
+}
+// the horn on the roof: a slow wail, a quick yelp, and the higher one of a motorcycle. Each is a loop without a seam
+function sirenLoop(k) {
+  const T = [4, .36 * 6, .5 * 4][k], n = [1, 6, 4][k], lo = [560, 640, 820][k], hi = [1420, 1500, 1880][k], N = T * SR | 0, y = new Float32Array(N), f = i => { const u = i / N * n % 1, w = u < .6 ? .5 - .5 * Math.cos(u / .6 * Math.PI) : .5 + .5 * Math.cos((u - .6) / .4 * Math.PI); return lo * Math.pow(hi / lo, w); }; let tot = 0; for (let i = 0; i < N; i++) tot += f(i) / SR; const fix = Math.round(tot) / tot;
+  const B = [[900, 2.4, 1], [1750, 2.2, .9], [3100, 2.4, .5]].map(([f, q, g]) => ({ w: 2 * Math.sin(Math.PI * f / SR), q: 1 / q, g, l: 0, b: 0 })); let p = 0; const D = .046 * SR | 0, d = new Float32Array(D); for (let i = 0; i < N * 2; i++) { p += f(i % N) * fix / SR; const u = p % 1, x = u < .5 ? 1 : -1, z = x * .6 + (2 * u - 1) * .4; let s = z * .12; for (const q of B) { q.l += q.w * q.b; const h = z - q.l - q.q * q.b; q.b += q.w * h; s += q.b * q.g; } s = Math.tanh(s * 1.1); const o = s + d[i % D] * .3; d[i % D] = o; y[i % N] = o; }
+  let e = 0; for (const v of y) e += v * v; e = .28 / Math.sqrt(e / N); return y.map(v => v * e);
+}
 function tyreLoop() { // rubber that sticks and slips: a few wandering voices, rough, over a hiss
   const N = 2.4 * SR | 0, X = .3 * SR | 0, a = new Float32Array(N + X), r = rnd_(31); for (const [f, v] of [[690, .5], [905, .9], [1240, .75], [1610, .4], [2150, .2]]) { let p = 0, d = 0, to = 0, m = 1, mt = 1; for (let i = 0; i < a.length; i++) { if (i % 900 === 0) { to = (r() - .5) * .1; mt = .35 + r() * .9; } d += (to - d) * .0012; m += (mt - m) * .002; p += f * (1 + d) / SR; const s = Math.sin(p * 6.28318); a[i] += (s + .45 * Math.sin(p * 12.566 + s * .8) + .2 * Math.sin(p * 18.85)) * v * m * (.75 + .25 * Math.sin(i * .0082 + f)); } } let l = 0, b = 0; const w = 2 * Math.sin(Math.PI * 1900 / SR); for (let i = 0; i < a.length; i++) { l += w * b; const h = r() * 2 - 1 - l - b * .9; b += w * h; a[i] = Math.tanh((a[i] * .42 + b * .55) * 1.1) * .5; }
   const o = a.slice(0, N); for (let i = 0; i < X; i++) { const k = i / X; o[i] = a[i] * Math.sqrt(k) + a[N + i] * Math.sqrt(1 - k); } return o;
@@ -115,7 +135,13 @@ function wideSaw(h) { // seven detuned saws, one second and a half, for chords a
 }
 const RPMS = [1100, 1750, 2700, 4000, 5700, 7800];
 function paint(len, seed, f, ch) { const o = []; for (let h = 0; h < ch; h++) { const d = new Dsp(len, seed + h * 977); f(d, rnd_(seed)); o.push(d.fade(.02).a); } let pk = 1e-6; for (const a of o) for (const v of a) pk = Math.max(pk, Math.abs(v)); for (const a of o) for (let i = 0; i < a.length; i++) a[i] *= .9 / pk; return o; }
-const JOBS = [['tyre', 0, () => [tyreLoop()]], ...RPMS.map((q, i) => ['eng', i, () => [engineLoop(q, 80 + i)]]), ['saw', 0, () => [wideSaw(0), wideSaw(1)]]];
+Object.assign(SFX, {
+  // near: the air tears, then the blow, then it rolls away between the buildings
+  thun: [5.5, 2, (d, R) => { for (let i = 0; i < 16; i++) d.noise(i * .011 + R() * .008, .02 + R() * .03, 1.1 - i * .045, 7600 - i * 260, 1500, { q: 1.1 }); d.noise(.13, .5, 1.8, 3000, 190, { curve: 2.6 }).sweep(.13, 105, 27, .9, 1.4, 2.2); let t = .4; for (let i = 0; i < 12; i++) { const k = Math.exp(-i * .24); d.noise(t, .5 + R() * .7, 1.15 * k * (.5 + R() * .7), 900 - i * 38, 110, { at: .05 + R() * .08, curve: 2.6 }).sweep(t, 78 + R() * 34, 30, .55, .55 * k); t += .16 + R() * .4; } d.drive(1.8).room(.45, 1.6).fade(.8); }],
+  // far: only the rolling is left
+  roll: [6.5, 2, (d, R) => { let t = .02; for (let i = 0; i < 17; i++) { const k = Math.sin(Math.min(1, (i + 2) / 5) * 1.57) * Math.exp(-Math.max(0, i - 4) * .2); d.noise(t, .7 + R() * .8, k * (.5 + R() * .8), 620 + R() * 240, 120, { at: .1 + R() * .16, curve: 2.4 }).sweep(t, 70 + R() * 30, 34, .6, .4 * k); t += .1 + R() * .42; } d.drive(1.6).room(.5, 1.8).fade(1); }]
+});
+const JOBS = [['tyre', 0, () => [tyreLoop()]], ...RPMS.map((q, i) => ['eng', i, () => [engineLoop(q, 80 + i)]]), ['sir', 0, () => [sirenLoop(0)]], ['sir', 1, () => [sirenLoop(1)]], ['sir', 2, () => [sirenLoop(2)]], ['saw', 0, () => [wideSaw(0), wideSaw(1)]], ...BIKE_RPM.flatMap((R, k) => R.map((q, i) => ['mb' + k, i, () => [bikeLoop(k, q)]]))];
 for (const k in DRUM) JOBS.push(['d_' + k, 0, () => paint(DRUM[k][0], 5 + k.length * 7, DRUM[k][1], k === 'kick' ? 1 : 2)]);
 for (const k in SFX) for (let v = 0; v < SFX[k][1]; v++) JOBS.push([k, v, () => paint(SFX[k][0], 100 + k.charCodeAt(0) * 9 + k.charCodeAt(1) + v * 31, SFX[k][2], 2)]);
 const BANK = { // painted beside the game in a worker; where that is not allowed, a little in every frame. Until a sound is ready the simple one plays

@@ -16,7 +16,7 @@ Object.assign(Sim.prototype, {
     const e = this.e, z = this.S - a, R = this.R; this.booms.push({ x, a, k, t: 0, n: 0, v: this.v * .45 }); if (this.booms.length > 3) this.booms.shift(); e.blast(x, 1.3, z, 1.7 * k, this.v * .3); e.burst(x, 1.2, z, 36, 'spark', this.v * .35, [8, 3, .6]); e.burst(x, 1, z, 2, 'glow', this.v * .3, 2.4 * k);
     const n = e.lite ? 7 : 12; for (let i = 0; i < n; i++) this.bit(['scrT', 'scrA', 'scrB', 'chipK', 'scrT', 'scrB', 'chipR'][i % 7], x + (R() - .5) * 2, 1 + R() * 1.4, z + (R() - .5) * 4, (R() < .5 ? -1 : 1) * (3 + R() * 10), 6 + R() * 9, 4 + R() * 16);
     for (const q of this.ents) if (!q.wreck && !q.xc && !q.pd && !q.post && !q.gone && (q.chase || KINDS[q.kind]) && q.kind !== 'ramp' && Math.abs(q.a - a) < 13 * k && Math.abs(q.x - x) < 7) { q.touch = this.t; this.wreck(q, Math.sign(q.x - x || 1) * (5 + R() * 5), 5 + R() * 3, 6); }
-    this.shake = Math.max(this.shake, 1.5); this.flash = Math.max(this.flash, .16); if (!this.script) this.slowT = Math.max(this.slowT, .34); this.on('blast', { x }); if (!this.script) this.did('boom');
+    this.shake = Math.max(this.shake, 1.5); this.flash = Math.max(this.flash, .16); if (!this.script) this.slowT = Math.max(this.slowT, .34); this.on('blast', { x, a }); if (!this.script) this.did('boom');
   },
   crash(o, r, dx, cl, vf) {
     const k = BIG[o.kind]; if (!k || o.post || !(this.boost > .5) || cl < 12 || this.dead || this.moto) return crash.call(this, o, r, dx, cl, vf);
