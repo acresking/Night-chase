@@ -19,7 +19,7 @@ Object.assign(Sim.prototype, {
     this.shake = Math.max(this.shake, 1.5); this.flash = Math.max(this.flash, .16); if (!this.script) this.slowT = Math.max(this.slowT, .34); this.on('blast', { x }); if (!this.script) this.did('boom');
   },
   crash(o, r, dx, cl, vf) {
-    const k = BIG[o.kind]; if (!k || o.post || !(this.boost > .5) || cl < 12 || this.dead) return crash.call(this, o, r, dx, cl, vf);
+    const k = BIG[o.kind]; if (!k || o.post || !(this.boost > .5) || cl < 12 || this.dead || this.moto) return crash.call(this, o, r, dx, cl, vf);
     this.v *= .88; o.boom = k; this.hurt(k === 1 ? 9 : 6, r > 0 ? 'F' : dx > 0 ? 'R' : 'L', clamp(dx / 1.5, -1, 1)); this.inv = Math.max(this.inv, 1.6); this.points(k === 1 ? 400 : 250, SHE[o.kind] ? tr`${tr(NAME[o.kind])} התפוצצה!` : tr`${tr(NAME[o.kind])} התפוצץ!`); return true;
   },
   wreck(o, vx, up, dv) { const b = o.boom; if (!b || o.wreck) return wreck.call(this, o, vx, up, dv); o.touch = this.t; wreck.call(this, o, (Math.sign(o.x - this.x) || 1) * (5 + this.R() * 3), 11, Math.min(26, this.v * .4)); o.sr = [-1.6 - this.R(), (this.R() - .5) * 3, (Math.sign(o.x - this.x) || 1) * -2.4]; o.burnT = 2.2; this.explode(o.x, o.a, b); },

@@ -1,7 +1,7 @@
 #!/bin/bash
 # builds night-chase.apk from the game folder next door
 set -eo pipefail; unset JAVA_TOOL_OPTIONS _JAVA_OPTIONS; cd "$(dirname "$0")"; G=../night-chase; [ -d "$G" ] || G=../game; B=/opt/asdk/build-tools/34.0.0; J=/opt/asdk/platforms/android-34/android.jar; rm -rf out; mkdir -p out/assets/www out/c
-for f in index.html lang.js engine.js drift.js samples.js music.js ears.js fire.js cars.js sim.js damage.js course.js heights.js seat.js cabin.js boom.js fleet.js garage.js events.js finish.js wild.js views.js forks.js trains.js streets.js autos.js feel.js tasks.js sound.js tilt.js game.js three.min.js rubik-hebrew-wght-normal.woff2 rubik-latin-wght-normal.woff2; do cp "$G/$f" out/assets/www/; done
+for f in index.html lang.js engine.js drift.js samples.js music.js ears.js fire.js cars.js sim.js damage.js course.js heights.js seat.js cabin.js boom.js fleet.js garage.js events.js finish.js shortcut.js wild.js views.js forks.js trains.js streets.js autos.js feel.js tasks.js moto.js rivals.js cine.js sound.js tilt.js game.js three.min.js rubik-hebrew-wght-normal.woff2 rubik-latin-wght-normal.woff2; do cp "$G/$f" out/assets/www/; done
 # smaller scripts, which also start faster; names shared between the files stay. Without npx the files go in as they are
 if command -v npx > /dev/null; then for f in out/assets/www/*.js; do case $f in *three*) ;; *) npx --yes esbuild@0.24.2 "$f" --minify --charset=utf8 --target=chrome80 --log-level=error --outfile=out/m.js && mv out/m.js "$f";; esac; done; fi
 APP=$(sed -n 's/^app=//p' play-games.properties | tr -d '[:space:]'); M=AndroidManifest.xml; R=(); X=(); CP=$J; JARS=(); SRC=(src/game/nightchase/*.java)

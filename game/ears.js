@@ -33,7 +33,7 @@ Object.assign(Sound.prototype, {
   still(t) { const z = p => p.setTargetAtTime(0, t, .15); for (const l of [this.surf, this.gust, this.hum, this.roof, this.trL, this.trH]) z(l.g.gain); for (const q of this.pass) { z(q.g.gain); z(q.n.g.gain); } if (this.cg) z(this.cg.gain); },
   say(k, t, v, pan) { if (!this.bank.b[k]) return; const p = this.pan(pan), n = this.rnd(); p.connect(this.sfx); this.shot(k, t, VOL[k] * v, 1, p); return n; },
   world(G, t) { // everything that depends on where the car is and from where it is seen
-    const set = (p, a, k = .1) => p.setTargetAtTime(a, t, k), dt = clamp(t - (this.wt ?? t), 0, .2), film = G.script || G.film; this.wt = t; this.G = film ? null : G; const inn = !film && G.seat && G.seat.visible ? 1 : 0, crack = clamp(1 - G.hp / 60, 0, 1), was = this.inn; this.inn = inn; const on = !G.dead;
+    const set = (p, a, k = .1) => p.setTargetAtTime(a, t, k), dt = clamp(t - (this.wt ?? t), 0, .2), film = G.script || G.film; this.wt = t; this.G = film ? null : G; const inn = !film && G.seat && G.seat.visible && !G.moto ? 1 : 0, crack = clamp(1 - G.hp / 60, 0, 1), was = this.inn; this.inn = inn; const on = !G.dead;
     // the seat: engine and road through the body, the street through the glass
     set(this.wlp.frequency, inn ? 1500 + crack * 3500 : 18000, .08); set(this.wld.gain, inn ? .6 + crack * .16 : 1, .08); set(this.eb.gain, inn ? 2.15 : .9, .08); set(this.ebl.gain, inn ? 5 : 0, .08); set(this.ebm.gain, inn ? 5 : 0, .08); set(this.ebh.frequency, inn ? 3600 : 16000, .08); set(this.er.gain, inn ? .03 : .16, .08); set(this.cbl.gain, inn ? 4 : 0, .08); set(this.cbh.gain, inn ? -5 : 0, .08);
     // the place, changing slowly

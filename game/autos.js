@@ -30,6 +30,7 @@ const HERO = [
   { t: [[-2.45, .7, .34, .36], [-1.95, .94, .5, .52], [-1.45, .97, .6, .62], [-.6, .95, .72, .78], [.5, .97, .84, .9], [1.42, 1.02, .93, .97], [2.1, 1.02, .97, 1.0], [2.42, .98, .96, .98]], y0: .16, fl: .12, c: { a0: -1.5, a1: -.1, c0: .75, c1: 2.05, roof: 1.2, tw: .56, bw: .78, glass: 1, b: 0 } }
 ];
 function heroGeo(n = 0) {
+  if (n > 5) return motoGeo(n);
   const b = new GB(), H = HERO[n], Y = col('#e89400'), o = { gloss: .92 }, W = new GB(), F = new GB(), M = [new GB(), new GB()], S = { ...H, wz: HZ, wx: HX, R: n === 3 ? [.42, .44] : HR, n: 18 }, D = z => tab(H.t, z, 3), B = z => tab(H.t, z, 2), Wd = z => tab(H.t, z, 1); if (n === 3) S.R = [.41, .45];
   const mid = 6, stripe = (z, j) => n === 1 && Math.abs(j - mid) === 1 ? BLK : n === 2 && z > -2 && (j === 2 || j === 10) && Math.abs(z) < 1.0 ? [.85, .85, .83] : j === 0 || j === 12 || j === 13 ? BLK : Y; b.shell(S, stripe, o); if (n !== 3) b.cabin(S, H.c, Y, o); else b.cabin(S, H.c, Y, o).box(0, .86, 1.5, 1.62, .04, 1.4, BLK, { gloss: .3 });
   let wing = [0, 1.3, 2.2], bump = [0, .24, -2.385], mir = [.98, H.c.a0 > -.7 ? 1.03 : D(H.c.a0) + .14, H.c.a0 + .42];

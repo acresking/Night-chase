@@ -53,12 +53,24 @@ const MAKE = {
     b.box(0, 1.18, .72, .56, .5, .5, [.95, .25, .05], { gloss: .6, glow: .15 }).box(0, 1.2, .975, .4, .26, .01, WH, { glow: .9 }).box(0, 1.44, .72, .58, .03, .52, BLK); return b.smooth(.74);
   }
 };
+// a police motorbike: big fairing, panniers in blue and yellow squares, lights front and back, an officer in a white helmet
+function modelBike() {
+  const b = new GB(), W = [.8, .82, .85], BL = [.02, .09, .45], YL = [.95, .74, .05], g = { gloss: .95 }; for (const z of [-.88, .78]) b.tyre(.05, z, .34, .15, RIM).tyre(-.05, z, .34, .15, RIM);
+  b.box(0, .5, .0, .3, .3, .8, DKK, { gloss: .8 }).box(0, .8, -.18, .36, .24, .66, W, { ...g, rx: .12 }).box(0, .84, .5, .34, .1, .72, BLK).box(0, .66, .72, .3, .22, .5, W, g).box(0, .86, -.72, .5, .5, .34, W, { ...g, rx: -.35 }).box(0, 1.24, -.72, .42, .36, .03, GLS, { gloss: 1, rx: -.5 }).box(0, .8, -.92, .24, .16, .05, WARM, { glow: 9 }).box(0, .56, -.92, .16, .3, .3, BLK).box(0, .62, -.88, .2, .07, .5, W, g);
+  for (const s of S2) { b.box(s * .36, .64, .72, .24, .42, .56, W, g).beam([s * .1, .36, -.88], [s * .13, .9, -.66], .04, CHR, CH).beam([s * .22, .34, .1], [s * .26, .36, 1.0], .055, CHR, CH).box(s * .3, 1.02, -.5, .16, .05, .06, BLK).box(s * .43, 1.18, -.6, .12, .08, .03, BLK); for (let i = 0; i < 4; i++) for (const r of [0, 1]) b.box(s * .485, .7 - r * .12, .53 + i * .125, .012, .12, .125, (i + r) & 1 ? BL : YL, { glow: .3 });
+    b.box(s * .2, .97, -.88, .13, .1, .06, s > 0 ? [1, .02, .03] : [.03, .14, 1], { glow: 15, flash: s > 0 ? 1 : 2 }).box(s * .34, .92, .98, .12, .1, .06, s > 0 ? [.03, .14, 1] : [1, .02, .03], { glow: 14, flash: s > 0 ? 2 : 1 }); }
+  b.box(0, .74, 1.0, .26, .08, .04, RED, { glow: 6 }).box(0, .52, 1.0, .2, .13, .02, [.9, .8, .3], { glow: .3 }).beam([.16, .9, .96], [.16, 1.6, 1.0], .018, CHR, CH).box(.16, 1.68, 1.0, .12, .16, .12, [.03, .14, 1], { glow: 17, flash: 1 });
+  const J = [.03, .045, .1], V = [.75, .95, .1]; b.box(0, 1.2, .2, .44, .56, .28, J, { rx: .2, gloss: .5 }).box(0, 1.24, .2, .46, .16, .3, V, { rx: .2, glow: .9 }).box(0, 1.64, .06, .3, .3, .32, [.92, .92, .94], { gloss: 1 }).box(0, 1.63, -.1, .25, .14, .05, GLS, CH).box(0, 1.6, .06, .31, .04, .33, BL, { glow: .4 }); for (const s of S2) b.beam([s * .24, 1.38, .14], [s * .4, 1.12, -.12], .065, J).beam([s * .4, 1.12, -.12], [s * .32, 1.03, -.46], .06, J).beam([s * .14, .9, .34], [s * .24, .82, -.14], .09, J).beam([s * .24, .82, -.14], [s * .22, .4, .1], .075, BLK).box(s * .22, .36, .04, .12, .1, .28, BLK); return b.smooth(.74);
+}
 const LOOK = { tractor: ['#1f7a2c', '#b3231c'], garb: ['#157a48'], mixer: ['#c96a10'], tank: ['#a81818'], ice: ['#ffffff'], tow: ['#1c5fb0'], limo: ['#0c0d11', '#e4e4e6'], moto: ['#d8231c', '#1a9c8c'] };
 Object.assign(KINDS, { tractor: [1.12, 2.05], garb: [1.2, 4.05], mixer: [1.2, 3.95], tank: [1.2, 4.75], ice: [1.05, 2.55], tow: [1.08, 2.95], limo: [.95, 3.72], moto: [.42, 1.05] });
 Object.assign(MASS, { tractor: 7, garb: 13, mixer: 14, tank: 14, ice: 2.8, tow: 4, limo: 2.4, moto: .5 });
-const PICK = [['moto', .3], ['tractor', .2], ['ice', .12], ['garb', .1], ['tow', .09], ['limo', .08], ['mixer', .06], ['tank', .05]], TOP = { tractor: 9, garb: 13, mixer: 15 }, { initDamage, model, add } = Sim.prototype;
+const PICK = [['moto', .3], ['tractor', .2], ['ice', .12], ['garb', .1], ['tow', .09], ['limo', .08], ['mixer', .06], ['tank', .05]], TOP = { tractor: 9, garb: 13, mixer: 15 }, { initDamage, model, add, cop } = Sim.prototype;
 Object.assign(Sim.prototype, {
-  initDamage() { initDamage.call(this); for (const k in MAKE) LOOK[k].forEach((h, i) => this.geo[k + i] = MAKE[k](col(h))); },
+  initDamage() { initDamage.call(this); for (const k in MAKE) LOOK[k].forEach((h, i) => this.geo[k + i] = MAKE[k](col(h))); this.geo.copm = modelBike(); },
+  // some of the police come on motorbikes: quick and light, two at a time when it gets hot
+  cop(side) { const o = cop.call(this, side); if (this.script || o.heavy || this.R() > .42) return o; this.bike(o); if (this.heat > 1 && this.ents.filter(q => q.chase && !q.wreck).length < 3) { const p = this.add('cop', 'cop', this.clampX(this.x - o.side * 3, this.S), this.S - 31, this.v + 10, { chase: true, tx: 0, side: -o.side, mood: 2.2 + this.R() * 2 }); this.bike(p); } return o; },
+  bike(o) { this.free(o); o.key = 'copm'; o.m = this.get('copm'); o.bike = 1; o.hp = 1; o.w = .5; o.l = 1.15; },
   model(R) { if (this.script || R() > .27) return model.call(this, R); let r = R(); for (const [k, p] of PICK) if ((r -= p) < 0) return [k + (R() * LOOK[k].length | 0), k]; return model.call(this, R); },
   add(key, kind, x, a, v, o = {}) { const e = add.call(this, key, kind, x, a, v, o), t = TOP[kind]; if (t && !e.chase) { if (e.xc) e.xc.top = Math.min(e.xc.top || t, t); if (e.v0 != null) e.v0 = Math.sign(e.v0) * Math.min(Math.abs(e.v0), t); e.v = Math.sign(e.v) * Math.min(Math.abs(e.v), t); } return e; }
 });

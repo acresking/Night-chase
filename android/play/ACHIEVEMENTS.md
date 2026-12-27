@@ -1,6 +1,6 @@
 # הישגים ל־Google Play Games
 
-מעתיקים ל־Play Console: Play Games Services ← Achievements. כולם מסוג רגיל (לא Incremental), 20 נקודות כל אחד (44 הישגים, 880 נקודות, והמותר עד 1,000).
+מעתיקים ל־Play Console: Play Games Services ← Achievements. כולם מסוג רגיל (לא Incremental), 15 נקודות להישג רגיל ו־5 למביך (72 הישגים, 960 נקודות, והמותר עד 1,000).
 
 | מזהה במשחק | שם | תיאור | Name | Description |
 | --- | --- | --- | --- | --- |
@@ -48,3 +48,31 @@
 | `sup10` | עד הטיפה האחרונה | 10 הפעלות של סופר ניטרו | To the last drop | Use super nitro 10 times |
 | `race5` | חבורת לילה | לסיים 5 מרוצים עם חברים | Night crew | Finish 5 races with friends |
 | `win10` | אין יריבים | לנצח 10 מרוצים | Unrivalled | Win 10 races |
+| `bike5` | גלגל אחורי | להפיל 5 אופנועי משטרה | Back wheel | Take down 5 police bikes |
+| `bike50` | סוף משמרת | להפיל 50 אופנועי משטרה | End of shift | Take down 50 police bikes |
+| `bot1` | האדם ניצח | לנצח במרוץ נגד בוטים | Human wins | Win a race against bots |
+| `bot3` | חכם מהמכונה | לנצח 3 בוטים ברמה קשה | Smarter than the machine | Beat 3 bots on hard |
+| `cut10` | מכיר כל סמטה | לעבור ב־10 דרכי קיצור | Knows every alley | Take 10 shortcuts |
+| `combo8` | בלי להוריד רגל | להגיע לכפול 8 | Foot down | Reach a multiplier of 8 |
+| `speed550` | שובר את המד | להגיע ל־550 קמ״ש | Off the dial | Reach 550 km/h |
+| `slide30` | סחרחורת | 30 שניות של דריפט בסיבוב אחד | Dizzy | 30 seconds of drifting in one run |
+| `task50` | עובד החודש | 50 משימות | Employee of the month | 50 missions |
+| `bot10` | מלך המכונות | לנצח 10 מרוצים נגד בוטים | King of the machines | Win 10 races against bots |
+| `far1` | מרתון | לסיים מרוץ של 8 ק״מ | Marathon | Finish an 8 km race |
+| `dense1` | סלאלום | לנצח מרוץ עם הרבה הפרעות | Slalom | Win a race in heavy traffic |
+| `wheel1` | על גלגל אחד | ווילי ראשון עם טורבו | On one wheel | Your first wheelie with turbo |
+| `flip1` | עולם הפוך | סלטה ראשונה באופנוע | Upside down | Your first backflip on a motorcycle |
+| `flip2x` | סחרחורת כפולה | סלטה כפולה | Seeing double | A double backflip |
+| `flip50` | אקרובט | 50 סלטות | Acrobat | 50 backflips |
+| `dead1` | אופס | להרוס את הרכב | Oops | Wreck the car |
+| `dead50` | לקוח של המגרסה | להרוס 50 רכבים | Scrapyard regular | Wreck 50 cars |
+| `quick1` | זה היה קצר | להרוס את הרכב ב־15 השניות הראשונות | That was short | Wreck the car in the first 15 seconds |
+| `last1` | פנס אחורי | לסיים מרוץ במקום האחרון | Tail light | Finish a race last |
+| `last10` | העיקר ההשתתפות | לסיים אחרון 10 פעמים | Taking part is what counts | Finish last 10 times |
+| `ped10` | רישיון נשלל | לפגוע ב־10 הולכי רגל | Licence revoked | Hit 10 pedestrians |
+| `fell5` | לא ראיתי את הבור | ליפול 5 פעמים | What pit? | Fall 5 times |
+| `wrong1` | מה זה התמרור הזה? | לנסוע בכיכר נגד הכיוון | What does this sign mean? | Take a roundabout the wrong way |
+| `oil10` | קליפת בננה | להחליק על שמן 10 פעמים | Banana peel | Slip on oil 10 times |
+| `hits30` | מגנט לצרות | 30 פגיעות בסיבוב אחד | Trouble magnet | 30 hits in one run |
+| `tip5` | גבוה מדי | לאבד שיווי משקל בווילי 5 פעמים | Too high | Lose your balance in a wheelie 5 times |
+| `head1` | בשביל זה יש קסדה | לנחות על הראש | That is what helmets are for | Land on your head |

@@ -30,9 +30,10 @@ void main(){vec3 c=vec3(0.);if(wet>.02){float a=min(since(q-vec2(${PIV[0]},.03))
  if(cr>.02){vec2 d=q-at;float r=length(d),A=atan(d.y,d.x),R=.12+cr*.75,L=0.;for(int i=0;i<13;i++){float k=float(i),h=h1(vec2(k,3.)),b=(k+h*.8)/13.*6.2832-3.1416+(floor(r*(7.+h*6.)+h)-3.)*.045*(h-.5),e=abs(atan(sin(A-b),cos(A-b)))*r,m=R*(.35+.65*h1(vec2(k,9.)));L+=smoothstep(.0024,.0004,e)*smoothstep(m,m*.6,r);}
   float s=floor((A+3.1416)/.55),w=.05+.06*h1(vec2(s,1.));for(int i=1;i<4;i++){float rr=w*float(i)*(1.+.12*sin(A*5.+float(i)));L+=smoothstep(.003,.0005,abs(r-rr))*step(rr,R*.6)*.7*step(.35,h1(vec2(s,float(i))));}L+=smoothstep(.022,0.,r)*.8;c+=vec3(.62,.72,.8)*min(L,1.3)*(.35+tint*.6);}
  gl_FragColor=vec4(c,1.);}` })); pane.frustumCulled = false; pane.renderOrder = 5; G.add(pane);
-    g.traverse(m => m.frustumCulled = false); this.sp6 = this.sp6 || { x: new Spring(90, 11), y: new Spring(150, 13), z: new Spring(80, 11), p: new Spring(110, 11), r: new Spring(80, 10), tx: new Spring(46, 1.9), tz: new Spring(46, 1.9) };
+    g.traverse(m => m.frustumCulled = false); this.springs();
   },
   gearOf(v) { return v < 13 ? 0 : v < 25 ? 1 : v < 38 ? 2 : v < 52 ? 3 : v < 70 ? 4 : 5; },
+  springs() { this.sp6 = this.sp6 || { x: new Spring(90, 11), y: new Spring(150, 13), z: new Spring(80, 11), p: new Spring(110, 11), r: new Spring(80, 10), tx: new Spring(46, 1.9), tz: new Spring(46, 1.9) }; },
   headSway(c) { // the head is lighter than the car: it lags behind every force
     const p = this.sp6, dt = clamp(this.lastP - (this.cabT ?? this.lastP), 0, .05), L = this.cabL = this.cabL || { v: this.v, vx: 0, vy: 0, sh: 0, ax: 0, az: 0, ay: 0 }; this.cabT = this.lastP; this.cabD = dt; if (dt > 0) {
       const k = 1 - Math.exp(-dt * 16), side = this.vx + this.v * Math.sin(this.da) * .5; L.ax = lerp(L.ax, clamp((side - L.vx) / dt, -70, 70), k); L.az = lerp(L.az, clamp((this.v - L.v) / dt, -60, 40), k); L.ay = lerp(L.ay, clamp((this.vy - L.vy) / dt, -60, 60), k); L.v = this.v; L.vx = side; L.vy = this.vy;
