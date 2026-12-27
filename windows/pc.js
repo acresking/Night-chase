@@ -12,7 +12,7 @@
     'פתיחת המרוץ נכשלה. בודקים שה־Wi‑Fi או ה־Bluetooth דלוק ומנסים שוב.': ['פתיחת המרוץ נכשלה. בודקים את החיבור לרשת ומנסים שוב.', 'Could not host the race. Check the network and try again.', 'Не удалось создать гонку. Проверь сеть и попробуй снова.', 'تعذّر فتح السباق. تحقق من الشبكة وحاول مجددًا.', '创建比赛失败。请检查网络后重试。', 'เปิดการแข่งไม่สำเร็จ ตรวจเครือข่ายแล้วลองใหม่']
   };
   const was = tr; tr = function (s, ...v) { if (typeof s === 'string' && s in W) return W[s][TONGUES.indexOf(LOOK.now)]; return was(s, ...v); }; for (const k in W) EN[k] ??= W[k][1];
-  PC.on((c, a, b, d) => { if (c === 'link') window.onLink(a, b, d); else if (c === 'full') sw(a); });
+  PC.on((c, a, b, d) => { if (c === 'link') window.onLink(a, b, d); else if (c === 'full') sw(a); else if (c === 'fresh') window.onFresh(a, b); });
   const q = document.createElement('button'); q.className = 'sec'; q.id = 'toQuit'; q.textContent = 'יציאה מהמשחק'; $('toSet').after(q); q.onclick = () => { save(); PC.quit(); };
   const f = document.createElement('button'); f.className = 'opt sw'; f.setAttribute('role', 'switch'); f.innerHTML = '<span>מסך מלא</span><i></i>'; $('rep').before(f); const sw = v => { f.setAttribute('aria-checked', !!v); }; sw(PC.full); f.onclick = () => PC.setFull(f.getAttribute('aria-checked') !== 'true');
   let last = ''; const save = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('nightchase.')) o[k] = localStorage.getItem(k); } const s = JSON.stringify(o); if (s !== last) { last = s; PC.save(o); } }; setInterval(save, 4000); addEventListener('pagehide', save);

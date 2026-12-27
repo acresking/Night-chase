@@ -3,6 +3,7 @@
 set -eo pipefail; cd "$(dirname "$0")"; G=../night-chase; [ -d "$G" ] || G=../game; rm -rf game; mkdir game; [ -d node_modules ] || npm ci
 cp "$G"/*.js "$G"/*.woff2 "$G"/icon.png "$G"/index.html pc.js game/; sed -i 's#<script src="pad.js"></script>#&<script src="pc.js"></script>#' game/index.html; grep -q 'pc.js' game/index.html
 for f in game/*.js; do case $f in *three*) ;; *) npx --yes esbuild@0.24.2 "$f" --minify --charset=utf8 --target=chrome120 --log-level=error --outfile=.m.js && mv .m.js "$f";; esac; done
+node -e "const fs=require('fs'),o={};for(const f of fs.readdirSync('game'))o[f]=fs.readFileSync('game/'+f).toString('base64');fs.writeFileSync('update.gz',require('zlib').gzipSync(JSON.stringify(o),{level:9}))"
 [ "$1" = game ] && exit 0
 V=$(node -p "require('./package.json').version"); rm -rf dist; npx electron-builder --win --x64 | grep -E "packaging|error|warn" || true; D=$PWD/dist/win-unpacked; [ -f "$D/Night Chase.exe" ]
 rm -f "$D/dxcompiler.dll" "$D/dxil.dll" # only WebGPU uses them

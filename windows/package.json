@@ -1,7 +1,7 @@
 {
   "name": "night-chase",
   "productName": "Night Chase",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Night Chase",
   "author": "Night Chase",
   "main": "main.js",
@@ -34,6 +34,7 @@
       "main.js",
       "preload.js",
       "link.js",
+      "fresh.js",
       "icon.png",
       "game/**",
       "!node_modules/steamworks.js/dist/{linux64,osx}",

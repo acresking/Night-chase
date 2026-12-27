@@ -60,17 +60,18 @@ const PAD = {
 };
 // moving between the buttons of a menu, with a controller or the arrow keys
 const NAV = {
-  list() { return [...document.querySelectorAll('button,input,a[href]')].filter(e => !e.disabled && e.offsetWidth && !e.closest('[hidden]') && !e.closest('.hud') && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.wait .cb')); },
+  list() { return [...document.querySelectorAll('button,input,select,a[href]')].filter(e => !e.disabled && e.offsetWidth && !e.closest('[hidden]') && !e.closest('.hud') && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.wait .cb')); },
   cur(L) { const e = document.activeElement; return L.includes(e) ? e : null; },
   put(e) { e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'center', behavior: 'instant' }); },
   first(L) { return L.find(e => e.classList.contains('main')) || L.find(e => !e.matches('[data-home],.x')) || L[0]; },
   go(dx, dy) {
-    document.documentElement.classList.add('nav'); const L = this.list(), c = this.cur(L); if (!L.length) return; if (!c) return this.put(this.first(L)); if (dx && c.type === 'range') { const s = (+c.max - +c.min) / 20, st = Math.max(+c.step || 1, s); c.value = +c.value + dx * st * (getComputedStyle(c).direction === 'rtl' ? -1 : 1); c.dispatchEvent(new Event('input', { bubbles: true })); c.dispatchEvent(new Event('change', { bubbles: true })); return; }
+    document.documentElement.classList.add('nav'); const L = this.list(), c = this.cur(L); if (!L.length) return; if (!c) return this.put(this.first(L)); if (dx && c.tagName === 'SELECT') return this.turn(c, dx * (getComputedStyle(c).direction === 'rtl' ? -1 : 1)); if (dx && c.type === 'range') { const s = (+c.max - +c.min) / 20, st = Math.max(+c.step || 1, s); c.value = +c.value + dx * st * (getComputedStyle(c).direction === 'rtl' ? -1 : 1); c.dispatchEvent(new Event('input', { bubbles: true })); c.dispatchEvent(new Event('change', { bubbles: true })); return; }
     const A = c.getBoundingClientRect(), ax = (A.left + A.right) / 2, ay = (A.top + A.bottom) / 2; let best = null, bs = 1e9;
     for (const e of L) { if (e === c) continue; const B = e.getBoundingClientRect(), bx = (B.left + B.right) / 2, by = (B.top + B.bottom) / 2, f = dx ? (bx - ax) * dx : (by - ay) * dy, gap = dx ? Math.max(0, B.top - A.bottom + 4, A.top - B.bottom + 4) : Math.max(0, B.left - A.right + 4, A.left - B.right + 4), side = dx ? Math.abs(by - ay) : Math.abs(bx - ax); if (f < 6 || dx && gap > 0) continue; const s = f + gap * 2 + side * .25; if (s < bs) { bs = s; best = e; } }
     if (best) this.put(best);
   },
-  ok() { const L = this.list(), c = this.cur(L); if (!L.length) return; if (!c) return this.put(this.first(L)); document.documentElement.classList.add('nav'); audio(); if (c.type !== 'range') c.click(); }
+  ok() { const L = this.list(), c = this.cur(L); if (!L.length) return; if (!c) return this.put(this.first(L)); document.documentElement.classList.add('nav'); audio(); if (c.tagName === 'SELECT') this.turn(c, 1); else if (c.type !== 'range') c.click(); },
+  turn(c, d) { c.selectedIndex = (c.selectedIndex + d + c.options.length) % c.options.length; c.dispatchEvent(new Event('change', { bubbles: true })); }
 };
 { // steering joins the thumbs and the keys
   const input = Player.prototype.input, turn = Player.prototype.turnWheel, vb = navigator.vibrate?.bind(navigator);

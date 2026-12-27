@@ -1,0 +1,13 @@
+{
+  "name": "night-chase",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "durable_objects": { "bindings": [
+    { "name": "ROOM", "class_name": "Room" },
+    { "name": "LOBBY", "class_name": "Lobby" },
+    { "name": "BOARD", "class_name": "Board" },
+    { "name": "JUDGE", "class_name": "Judge" }
+  ] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Lobby", "Board", "Judge"] }],
+  "observability": { "enabled": false }
+}

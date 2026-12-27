@@ -1,12 +1,13 @@
 // Night Chase for the computer: a window around the same game the phones run
-const { app, BrowserWindow, protocol, net, ipcMain, powerSaveBlocker, session, Menu } = require('electron'), path = require('path'), fs = require('fs'), { pathToFileURL } = require('url'), { Link } = require('./link');
-const DIR = path.join(__dirname, 'game'), conf = (() => { try { return JSON.parse(fs.readFileSync(path.join(app.isPackaged ? process.resourcesPath : __dirname, 'store.json'), 'utf8')); } catch { return {}; } })();
+const { app, BrowserWindow, protocol, net, ipcMain, powerSaveBlocker, session, Menu } = require('electron'), path = require('path'), fs = require('fs'), { pathToFileURL } = require('url'), { Link } = require('./link'), fresh = require('./fresh');
+let DIR = path.join(__dirname, 'game'); const conf = (() => { try { return JSON.parse(fs.readFileSync(path.join(app.isPackaged ? process.resourcesPath : __dirname, 'store.json'), 'utf8')); } catch { return {}; } })();
 let steam = null, win = null, link = null, awake = 0;
 if (/^\d+$/.test(String(conf.steam || ''))) try { const s = require('steamworks.js'); if (!process.argv.includes('--no-steam') && s.restartAppIfNecessary(+conf.steam)) app.exit(0); steam = s.init(+conf.steam); s.electronEnableSteamOverlay(); } catch { steam = null; } // without Steam running the game still plays
 for (const [k, v] of [['force_high_performance_gpu'], ['autoplay-policy', 'no-user-gesture-required'], ['disable-features', 'HardwareMediaKeyHandling']]) app.commandLine.appendSwitch(k, v);
 app.setPath('userData', process.env.NIGHTCHASE_DATA || path.join(app.getPath('appData'), 'Night Chase')); app.setAppUserModelId('game.nightchase'); Menu.setApplicationMenu(null);
 protocol.registerSchemesAsPrivileged([{ scheme: 'game', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 const file = n => path.join(app.getPath('userData'), n), read = n => { try { return JSON.parse(fs.readFileSync(file(n), 'utf8')); } catch { return null; } }, write = (n, o) => { try { fs.writeFileSync(file(n) + '.new', JSON.stringify(o)); fs.renameSync(file(n) + '.new', file(n)); } catch { } };
+const shop = !!(conf.steam || conf.store); if (!shop) DIR = fresh.pick(app.getPath('userData'), app.getVersion()) || DIR;
 const full = v => { win.setFullScreen(v); write('window.json', { full: v }); };
 if (!app.requestSingleInstanceLock()) app.quit(); else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
@@ -20,8 +21,9 @@ if (!app.requestSingleInstanceLock()) app.quit(); else {
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); win.webContents.on('will-navigate', (e, u) => { if (!u.startsWith('game://night/')) e.preventDefault(); }); win.webContents.on('render-process-gone', () => win && win.webContents.reload());
     link = new Link((t, id, d) => say('link', t, id, d)); const mine = e => win && e.sender === win.webContents;
     ipcMain.on('link', (e, k, s) => { if (mine(e) && ['host', 'join', 'send', 'stop'].includes(k)) link[k](s); }); ipcMain.on('full', (e, v) => mine(e) && full(!!v)); ipcMain.on('quit', e => mine(e) && app.quit());
-    ipcMain.on('boot', e => e.returnValue = { full: w.full !== false, save: read('save.json') }); ipcMain.on('save', (e, o) => { if (mine(e) && o && typeof o === 'object') write('save.json', o); e.returnValue = 1; });
-    ipcMain.on('state', (e, s) => { if (s === 2 && !awake) awake = powerSaveBlocker.start('prevent-display-sleep') + 1; else if (s !== 2 && awake) { powerSaveBlocker.stop(awake - 1); awake = 0; } });
+    ipcMain.on('boot', e => e.returnValue = { shop, full: w.full !== false, save: read('save.json') }); ipcMain.on('save', (e, o) => { if (mine(e) && o && typeof o === 'object') write('save.json', o); e.returnValue = 1; });
+    ipcMain.on('fresh', (e, k) => { if (!mine(e) || shop) return; if (k === 'restart') { app.relaunch(); return app.quit(); } fresh[k]?.((s, d) => say('fresh', s, d)); }); let well = 0;
+    ipcMain.on('state', (e, s) => { if (!well++) fresh.fine(); if (s === 2 && !awake) awake = powerSaveBlocker.start('prevent-display-sleep') + 1; else if (s !== 2 && awake) { powerSaveBlocker.stop(awake - 1); awake = 0; } });
     ipcMain.on('feat', (e, k) => { if (mine(e) && steam && /^[a-z0-9]{1,32}$/i.test(k)) try { if (!steam.achievement.isActivated(k)) steam.achievement.activate(k); } catch { } });
     win.loadURL('game://night/');
   });
