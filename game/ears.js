@@ -2,9 +2,9 @@
 'use strict';
 {
 const drive = Sound.prototype.drive, loops = Sound.prototype.loops, hear0 = hear;
-Object.assign(VOL, { fixup: 1.15, slam: .9, patch: .85, can: .6, fuel: .95, skidoil: .8, wood: .8, pops: .6, plast: .7, tin: .75, leaf: .7, office: .75, dish: .75, squash: .75, big: 1.15, aah: .85, eek: .32, hornC: .32, hornT: .45, train: .8, ship: .3, gull: .16, cricket: .07, owl: .14, dog: .12, organ: .14, dingdong: .2, clack: .5, wiper: .16, start: .7, tap: .4, tick: .5, late: .28, feat: .45 });
+Object.assign(VOL, { geyser: 1.2, cheer: .62, fanfare: .75, firework: .5, fixup: 1.15, slam: .9, patch: .85, can: .6, fuel: .95, skidoil: .8, wood: .8, pops: .6, plast: .7, tin: .75, leaf: .7, office: .75, dish: .75, squash: .75, big: 1.15, aah: .85, eek: .32, hornC: .32, hornT: .45, train: .8, ship: .3, gull: .16, cricket: .07, owl: .14, dog: .12, organ: .14, dingdong: .2, clack: .5, wiper: .16, start: .7, tap: .4, tick: .5, late: .28, feat: .45 });
 const MADE = { bin: 'plast', doll: 'plast', chair: 'plast', plant: 'leaf', cactus: 'squash', tree: 'leaf', ac: 'tin', dud: 'tin', wash: 'tin', pump: 'tin', table: 'dish', kiosk: 'dish', desk: 'office', fruit: 'squash', board: 'wood', bench: 'wood' };
-const HEAVY = { bus: 1, truck: 1, fire: 1 }, OWN = new Set(['hurt', 'land', 'scrape', 'jump', 'nitro', 'turbo', 'repair', 'fixed', 'pad', 'fuel', 'clank', 'pop', 'brake', 'whip', 'oil', 'wiper', 'shift', 'thud', 'smash', 'crash', 'start']), UI = new Set(['stage', 'feat', 'tap', 'tick', 'count', 'go', 'late', 'soon', 'charge', 'alarm', 'gate', 'block', 'pick', 'clock']);
+const HEAVY = { bus: 1, truck: 1, fire: 1, tractor: 1, garb: 1, mixer: 1, tank: 1 }, OWN = new Set(['hurt', 'land', 'scrape', 'jump', 'nitro', 'super', 'turbo', 'repair', 'fixed', 'pad', 'fuel', 'clank', 'pop', 'brake', 'whip', 'oil', 'wiper', 'shift', 'thud', 'smash', 'crash', 'start']), UI = new Set(['fanfare', 'cheer', 'stage', 'feat', 'tap', 'tick', 'count', 'go', 'late', 'soon', 'charge', 'alarm', 'gate', 'block', 'pick', 'clock']);
 const LAND_AIR = { beach: { surf: 1, gust: .3, open: 1, say: [['gull', 1]], gap: 2.2 }, mount: { gust: 1, open: 1 }, desert: { gust: .75, open: 1, say: [['cricket', 1]], gap: 2.6 } }; // what the air holds; say: who speaks up now and then, and how loud
 const AIR = { boat: { surf: .6, gust: .35, open: .6, say: [['gull', 1], ['ship', 1], ['gull', .7]], gap: 2.6 }, mall: { crowd: 1, room: 1.3, say: [['dingdong', 1]], gap: 7 }, tower: { crowd: .25, room: 1, say: [['dingdong', .7]], gap: 8 }, office: { crowd: .3, room: .9 }, walk: { crowd: .8 }, stairs: { crowd: .15, say: [['cricket', 1], ['owl', 1]], gap: 2 }, park: { say: [['cricket', 1], ['owl', 1], ['cricket', .8], ['dog', 1]], gap: 1.6, open: .5 }, coaster: { crowd: .6, say: [['organ', 1]], gap: 3.8 }, roofs: { gust: .5, open: .5, say: [['hornC', .12]], gap: 3 }, metro: { room: 1.7, say: [['dingdong', .8]], gap: 9 }, metro0: { room: 1.7, say: [['dingdong', .8]], gap: 9 }, rail: { gust: .3, open: .4 }, city: { hum: 1, say: [['hornC', .13], ['dog', .8], ['hornC', .09], ['hornT', .07]], gap: 5 } };
 Object.assign(Sound.prototype, {
@@ -23,7 +23,7 @@ Object.assign(Sound.prototype, {
   },
   name(k, a) {
     if (k === 'smash') return a && MADE[a.key] || (a && a.paper ? 'office' : 'smash'); if (k === 'crash') return a && HEAVY[a.kind] || a && a.kind === 'train' ? 'big' : k; if (k === 'honk') return a && HEAVY[a.kind] ? 'hornT' : 'hornC'; if (k === 'thud') return a && a.ped ? 'aah' : k; if (k === 'pick') return a && a.key === 'fix' ? 'patch' : 'can';
-    return { repair: 'fixup', oil: 'skidoil', horn: 'train', clock: 'tick', clank: 'tin', pop: 'pops' }[k] || k;
+    return { super: 'turbo', repair: 'fixup', oil: 'skidoil', horn: 'train', clock: 'tick', clank: 'tin', pop: 'pops' }[k] || k;
   },
   route(k, pan, a) { // the way a sound takes: far is quieter and duller
     if (!this.wld) return null; if (UI.has(k)) return this.ui; const c = this.c, G = this.G, d = G && a && a.a != null ? Math.abs(a.a - G.S) : 0, own = OWN.has(k) && d < 7, to = own && this.inn > .5 ? this.cab : this.sfx; if (!pan && d < 6) return to;

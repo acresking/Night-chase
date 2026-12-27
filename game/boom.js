@@ -2,7 +2,7 @@
 'use strict';
 {
 const crash = Sim.prototype.crash, wreck = Sim.prototype.wreck, step = Sim.prototype.step, place = Sim.prototype.place, reset = Sim.prototype.reset, initDamage = Sim.prototype.initDamage;
-const NAME = { truck: 'המשאית', bus: 'האוטובוס', fire: 'הכבאית', amb: 'האמבולנס', van: 'הוואן' }, BIG = { truck: 1, bus: 1, fire: 1, amb: .75, van: .75 };
+const NAME = { truck: 'המשאית', bus: 'האוטובוס', fire: 'הכבאית', amb: 'האמבולנס', van: 'הוואן', tractor: 'הטרקטור', garb: 'משאית האשפה', mixer: 'מערבל הבטון', tank: 'מכלית הדלק', ice: 'אוטו הגלידה', tow: 'הגרר' }, BIG = { truck: 1, bus: 1, fire: 1, amb: .75, van: .75, tractor: .8, garb: 1, mixer: 1, tank: 1.6, ice: .75, tow: .75 }, SHE = { fire: 1, truck: 1, garb: 1, tank: 1 };
 const plate = (w, h, k, burnt) => { const b = new GB(), c = col(k); b.box(-w * .24, 0, 0, w * .5, .05, h, c, { gloss: .5, rz: .25 }).box(w * .24, .02, 0, w * .52, .05, h * .9, burnt ? [.03, .026, .024] : c, { gloss: .3, rz: -.3 }).box(0, .03, h * .46, w * .7, .03, .05, [1.4, .3, .03], { glow: 1.6 }); return b.geo(); };
 Object.assign(Sim.prototype, {
   initDamage() {
@@ -20,7 +20,7 @@ Object.assign(Sim.prototype, {
   },
   crash(o, r, dx, cl, vf) {
     const k = BIG[o.kind]; if (!k || o.post || !(this.boost > .5) || cl < 12 || this.dead) return crash.call(this, o, r, dx, cl, vf);
-    this.v *= .88; o.boom = k; this.hurt(k === 1 ? 9 : 6, r > 0 ? 'F' : dx > 0 ? 'R' : 'L', clamp(dx / 1.5, -1, 1)); this.inv = Math.max(this.inv, 1.6); this.points(k === 1 ? 400 : 250, NAME[o.kind] + (o.kind === 'fire' ? ' התפוצצה!' : o.kind === 'truck' ? ' התפוצצה!' : ' התפוצץ!')); return true;
+    this.v *= .88; o.boom = k; this.hurt(k === 1 ? 9 : 6, r > 0 ? 'F' : dx > 0 ? 'R' : 'L', clamp(dx / 1.5, -1, 1)); this.inv = Math.max(this.inv, 1.6); this.points(k === 1 ? 400 : 250, SHE[o.kind] ? tr`${tr(NAME[o.kind])} התפוצצה!` : tr`${tr(NAME[o.kind])} התפוצץ!`); return true;
   },
   wreck(o, vx, up, dv) { const b = o.boom; if (!b || o.wreck) return wreck.call(this, o, vx, up, dv); o.touch = this.t; wreck.call(this, o, (Math.sign(o.x - this.x) || 1) * (5 + this.R() * 3), 11, Math.min(26, this.v * .4)); o.sr = [-1.6 - this.R(), (this.R() - .5) * 3, (Math.sign(o.x - this.x) || 1) * -2.4]; o.burnT = 2.2; this.explode(o.x, o.a, b); },
   step(inp) {

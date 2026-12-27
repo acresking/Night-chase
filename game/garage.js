@@ -39,7 +39,7 @@ Object.assign(Sim.prototype, {
   gate(a) { // always on the right: that is the side we drive on
     const o = this.add('gate', 'pick', GX, a, 0, { w: 2.2, l: HL }); this.ents = this.ents.filter(q => { const bad = q !== o && !q.post && !q.chase && !q.xc && q.kind !== 'deco' && q.x > 1.2 && q.a > a - 75 && q.a < a + HL + 14; if (bad) this.free(q); return !bad; }); this.on('gate', o); return o;
   },
-  repair() { this.hp0 = this.hp; this.fixing = 1.25; this.inv = Math.max(this.inv, 2.2); this.points(300); this.on('repair'); },
+  repair() { this.hp0 = this.hp; this.fixing = 1.25; this.inv = Math.max(this.inv, 2.2); this.points(300); this.did('pit'); this.on('repair'); },
   hitGate(o, dt) { // from the way in to the way out
     const r = o.a - this.S; if (this.dead || this.fall || r > 60 || r < -HL - 6) { if (this.pitO === o) this.leave(); return; } const hurt = this.hp < 96;
     if (!o.in && !o.miss && r < 46 && r > HL && hurt && this.x > 3 && !this.y) { const lim = Math.sqrt(22 * 22 + 2 * 95 * Math.max(0, r - HL)); if (this.v > lim) { if (!this.pitV) this.pitV = this.v; this.pitO = o; this.v = lim; this.pitch = lerp(this.pitch, -.05, .2); if (!o.brk) { o.brk = 1; this.on('brake'); } } }
