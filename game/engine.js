@@ -100,10 +100,10 @@ function noiseTex() { // r,g normal, b puddles, a grain; tiles
 /* ---------- mesh builder: colour, glow, gloss, flash per vertex ---------- */
 class GB {
   constructor() { this.p = []; this.c = []; this.m = []; this.u = []; }
-  tri(a, b, c, k, o = {}) { this.p.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) { this.c.push(...k); this.m.push(o.glow || 0, o.gloss ?? .3, o.flash || 0); this.u.push(...(o.uv ? o.uv[i] : [.75, .8])); } return this; }
+  tri(a, b, c, k, o = {}) { const P = this.p, g = o.glow || 0, q = o.gloss ?? .3, f = o.flash || 0, w = o.uv; P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); this.c.push(k[0], k[1], k[2], k[0], k[1], k[2], k[0], k[1], k[2]); this.m.push(g, q, f, g, q, f, g, q, f); if (w) this.u.push(w[0][0], w[0][1], w[1][0], w[1][1], w[2][0], w[2][1]); else this.u.push(.75, .8, .75, .8, .75, .8); return this; }
   quad(a, b, c, d, k, o = {}) { const u = o.uv; this.tri(a, b, c, k, u ? { ...o, uv: [u[0], u[1], u[2]] } : o); this.tri(a, c, d, k, u ? { ...o, uv: [u[0], u[2], u[3]] } : o); return this; }
   box(x, y, z, w, h, d, k, o = {}) {
-    const e = new THREE.Euler(o.rx || 0, o.ry || 0, o.rz || 0), v = (i, j, l) => { const q = new THREE.Vector3(i * w / 2, j * h / 2, l * d / 2).applyEuler(e); return [q.x + x, q.y + y, q.z + z]; };
+    const e = o.rx || o.ry || o.rz ? new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, o.rz || 0)) : null, t = new THREE.Vector3(), V = []; for (let n = 0; n < 8; n++) { t.set((n & 1 ? 1 : -1) * w / 2, (n & 2 ? 1 : -1) * h / 2, (n & 4 ? 1 : -1) * d / 2); if (e) t.applyQuaternion(e); V.push([t.x + x, t.y + y, t.z + z]); } const v = (i, j, l) => V[(i > 0 ? 1 : 0) + (j > 0 ? 2 : 0) + (l > 0 ? 4 : 0)];
     const f = (a, b, c, d) => this.quad(v(...a), v(...b), v(...c), v(...d), k, o);
     f([-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]); f([1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1]);
     f([1, -1, 1], [1, -1, -1], [1, 1, -1], [1, 1, 1]); f([-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]);
@@ -416,7 +416,11 @@ class Engine {
       else Object.assign(p, { vx: Math.cos(a) * 9 * s, vy: R() * 7, vz: vz + (R() - .3) * 16, l: .3 + R() * .5, s: .07 + R() * .08, c: tint || [7, 3.4, .9], g: 16 }); p.m = p.l;
     }
   }
-  stepParts(dt) { this.stepFire(dt); const fl = .05 + (this.base || 0); this.parts.forEach((p, i) => { if (p.l > 0) { p.l -= dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < fl) { p.y = fl; p.vy *= -.4; } } const f = p.l > 0 ? p.l / p.m : 0; this.pp[i * 3] = p.x || 0; this.pp[i * 3 + 1] = p.y || 0; this.pp[i * 3 + 2] = p.z || 0; for (let k = 0; k < 3; k++) this.pc[i * 4 + k] = f ? p.c[k] * f : 0; this.pc[i * 4 + 3] = f ? p.s * (p.k === 'fire' ? 1.6 - f * .6 : p.k === 'smoke' || p.k === 'soot' || p.k === 'dust' || p.k === 'sheet' ? 2.4 - f * 1.5 : 1) : 0; }); this.pts.geometry.attributes.position.needsUpdate = this.pts.geometry.attributes.c.needsUpdate = true; }
+  stepParts(dt) { // only what is alive costs anything
+    this.stepFire(dt); const fl = .05 + (this.base || 0), L = this.parts, P = this.pp, C = this.pc; let any = false;
+    for (let i = 0; i < L.length; i++) { const p = L[i]; if (!(p.l > 0)) continue; any = true; const n = i * 4, l = p.l -= dt; if (l <= 0) { C[n] = C[n + 1] = C[n + 2] = C[n + 3] = 0; continue; }
+      p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < fl) { p.y = fl; p.vy *= -.4; } const f = l / p.m, k = p.k, c = p.c; P[i * 3] = p.x; P[i * 3 + 1] = p.y; P[i * 3 + 2] = p.z; C[n] = c[0] * f; C[n + 1] = c[1] * f; C[n + 2] = c[2] * f; C[n + 3] = p.s * (k === 'fire' ? 1.6 - f * .6 : k === 'smoke' || k === 'soot' || k === 'dust' || k === 'sheet' ? 2.4 - f * 1.5 : 1); }
+    if (any) { const g = this.pts.geometry.attributes; g.position.needsUpdate = g.c.needsUpdate = true; } }
   post() {
     this.qs = new THREE.Scene(); this.qm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.qm.frustumCulled = false; this.qs.add(this.qm); this.qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const M = (f, u) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: QV, fragmentShader: 'precision highp float;varying vec2 u;' + f, depthTest: false, depthWrite: false });

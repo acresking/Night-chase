@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the game answers the phone's performance and battery modes itself, so the system does not have to blur or slow it -->
+<game-mode-config xmlns:android="http://schemas.android.com/apk/res/android" android:supportsPerformanceGameMode="true" android:supportsBatteryGameMode="true" android:allowGameAngleDriver="true" android:allowGameDownscaling="false" android:allowGameFpsOverride="false"/>
