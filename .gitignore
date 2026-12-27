@@ -1,0 +1,6 @@
+android/out/
+android/play/libs/
+*.jks
+key.pass
+*.idsig
+*.mp4

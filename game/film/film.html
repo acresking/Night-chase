@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><title>מרדף לילה, הסרטון השני</title>
+<style>@font-face{font-family:Rubik;src:url(rubik-hebrew-wght-normal.woff2);font-weight:300 900;unicode-range:U+0590-05FF}@font-face{font-family:Rubik;src:url(rubik-latin-wght-normal.woff2);font-weight:300 900}
+body{margin:0;background:#000;overflow:hidden;color:#fff;font-family:Rubik}canvas{width:100vw;height:100vh;display:block}
+#h{position:absolute;top:12vh;right:8vw;left:8vw;font-weight:900;font-size:12vw;line-height:1.02;text-shadow:0 .4vw 3vw #000c}#h small{display:block;font-size:5.2vw;font-weight:500;margin-top:1.8vw}
+#v{position:absolute;bottom:14vh;right:8vw;font-weight:800;font-size:11vw;line-height:1;text-shadow:0 0 3vw #000b;font-variant-numeric:tabular-nums}#v small{font-size:4vw;font-weight:500;margin-right:1.5vw}#b{width:34vw;height:1.8vw;border-radius:1vw;background:#fff3;margin-top:2.4vw;overflow:hidden}#b i{display:block;height:100%;transform-origin:right;background:#7dffb0}
+#g{position:absolute;inset:0 0 58% 0;background:linear-gradient(#000b 20%,#0000)}#black{position:absolute;inset:0;background:#000}</style>
+<canvas id="c"></canvas><div id="g"></div><div id="h"></div><div id="v"><span id="k"></span><div id="b"><i></i></div></div><div id="black"></div>
+<script src="three.min.js"></script><script src="engine.js"></script><script src="cars.js"></script><script src="sim.js"></script><script src="damage.js"></script><script src="sound.js"></script>
+<script>
+// Second film, 30 s: drift, the police ram, a crash, a burning car, the garage, the turbo, the roadblock. The game's own rules; traffic, police and cameras are staged.
+const Q = new URLSearchParams(location.search), $ = i => document.getElementById(i); window.DURATION = 30;
+const CAP = [[.5, 2.9, 'דריפט'], [4.5, 6.6, 'הם נוגחים'], [10.1, 12.4, 'המנוע נפגע'], [13.6, 15.9, 'חייבים מוסך'], [19.7, 21.3, 'כמו חדש'], [21.8, 23.4, 'טורבו'], [27.2, 30, 'מרדף לילה<small>עכשיו תורכם לנהוג</small>']];
+let E, G, n = 0, log = [], track = [];
+const clear = (g, k) => { g.ents = g.ents.filter(o => { const bad = k(o); if (bad) g.free(o); return !bad; }); };
+const cue = {
+  .1: g => { g.add('car2', 'suv', -5.4, g.S + 70, 24); g.add('taxi', 'taxi', 5.4, g.S + 95, 24); g.add('bus', 'bus', -5.4, g.S + 150, 20); g.add('car0', 'sport', 5.4, g.S + 190, 26); },
+  3.3: g => { clear(g, o => o.a < g.S + 45); const o = g.cop(1); o.a = g.S - 9; o.x = 5.6; o.mood = 1.5; g.on('siren'); }, 3.8: g => { const o = g.cop(-1); o.a = g.S - 13; o.x = -5.2; o.mood = 2; },
+  5.35: g => { g.hurt(11, 'R'); g.inv = .2; g.shake = .8; g.on('scrape', { x: g.x + 2 }); for (let i = 0; i < 5; i++) g.e.burst(g.x + 1.2, .6, 0, 8, 'spark', 24); }, 6.35: g => { g.hurt(11, 'L'); g.inv = .2; g.shake = .8; g.on('scrape', { x: g.x - 2 }); for (let i = 0; i < 5; i++) g.e.burst(g.x - 1.2, .6, 0, 8, 'spark', 24); },
+  6.6: g => { g.hit = g.add('truck', 'truck', 1.8, g.S + 112, 20); g.add('car3', 'hatch', -5.4, g.S + 140, 22); },
+  9.5: g => { g.hp = 21; g.Z.F = .95; g.Z.B = .72; g.shed('wing'); g.wantHel = true; }, 12.6: g => { clear(g, o => o.chase || (o.a > g.S + 40)); g.gate(g.S + 268, 1.8); },
+  21.2: g => { g.add('car4', 'suv', -5.4, g.S + 150, 24); g.add('car7', 'hatch', 5.4, g.S + 175, 24); g.add('taxi', 'taxi', -5.4, g.S + 235, 24); }, 22.6: g => { g.wantHel = false; g.keep = 150; g.block(g.S + 262); g.ents.filter(o => o.post).forEach((o, i) => { o.x = [-5.6, -2.2, 1.8][i]; }); }
+};
+const nitro = t => (t > 21.7 && t < 27.2), drift = t => (t > .35 && t < 2.5) || (t > 20.0 && t < 21.65);
+function aim(T) { if (T < 1.5) return -1.6; if (T < 2.6) return 1.9; if (T < 4.8) return .6; if (T < 5.35) return -.4; if (T < 6.35) return .9; if (T < 9.6) return 1.8; if (T < 12.4) return 1.2; if (T < 18.6) return 1.8; if (T < 19.9) return 1.8; if (T < 20.8) return -1.9; if (T < 21.6) return 1.6; return 1.8; }
+const brk = T => { const p = G.ents.find(o => o.post && Math.abs(o.x - 1.8) < 1); if (p && !G.brk && p.a - G.S < 16 && T > 23) G.brk = T; return G.brk && T < G.brk + 1.55; };
+function tick() {
+  const T = n / 60; for (const k in cue) if (n === Math.round(k * 60)) cue[k](G); const near = G.hit && !G.hit.wreck && G.hit.a - G.S < 9; if (near && !G.cut) { G.cut = T; clear(G, o => o.chase || (o !== G.hit && o.x < G.x)); } G.slow = near || (G.hitAt && T - G.hitAt < .75) ? .28 : G.fixing > 0 ? .55 : brk(T) ? .3 : 1; if (G.hit && G.hit.wreck && !G.hitAt) G.hitAt = T;
+  const b = nitro(T); if (b && !G.wasN) log.push([T, 'nitro']); G.wasN = b; if (b) G.nitro = 80; if (T < 7) G.hp = Math.max(G.hp, 70); G.step({ aim: aim(T), nitro: b, drift: drift(T) }); G.place(); track.push({ v: G.v, hp: G.hp, x: G.x, S: G.S, slow: G.slow }); n++;
+}
+function boot() { G = new Sim(E, 12); G.god = true; G.script = true; G.fx = true; G.on = (k, a) => log.push([n / 60, k, panOf(G, k, a)]); G.S = 60; G.v = 62; n = 0; }
+function camera(T) {
+  const c = E.cam, g = G, s = g.shake, w = f => Math.sin(g.t * f) * s, set = (f, p, l, r = 0) => { c.fov = f; c.position.set(...p); c.position.x += w(47) * .12; c.position.y = Math.max(.35, c.position.y + w(61) * .1); c.up.set(0, 1, 0); c.lookAt(...l); c.rotateZ(r + w(39) * .012); E.speed = 0; }; E.back = 48; const x = g.x;
+  if (T > .95 && T < 2.35) { const k = ease((T - .95) / 1.4); E.back = 160; set(52, [x + 5.4 - k * 3.2, .75 + k * .35, -4.4 - k * 1.2], [x - .1, .75, .4], .05); }                 // drift from the front corner
+  else if (T > 4.9 && T < 6.9) { E.back = 300; set(56, [x * .6 + Math.sin(T * 1.3) * .5, 1.35, -7.2], [x * .8, .8, 5], .02); }                                                       // ramming, looking back
+  else if (G.cut && T < G.cut + 1.35) { const k = (T - G.cut) / 1.35; E.back = 140; set(58, [x - 5.6 + k * 1.2, 1.1 + k * .5, 1.4 - k * 3], [x + .3, 1.1, -3.4], -.03); } // the crash from the side
+  else if (T > 10.6 && T < 12.6) { const k = ease((T - 10.6) / 2); E.back = 300; set(44, [x - 3.6 + k * 2.4, 1.25 + k * .35, -5.6], [x, .7, .2], .02); }                               // what is left of the nose
+  else if (G.fixing > 0 || (T > 17.2 && T < 20.05 && !G.fixing && G.hp > 90)) { const k = ease((T - 17.5) / 2.5); E.back = 300; set(47, [x + 3.7 - k * 5.6, 1.5 - k * .2, -5.7], [x, .65, .1]); } // the repair
+  else if (G.brk && T < G.brk + 1.6) { const k = ease((T - G.brk) / 1.6); E.back = 120; set(66, [x + 5 - k * 1.2, 2.5 + k * .5, 3.6 + k * 4], [x - .6 + k * .5, 1.1 + k * .3, -3.2], -.04); }  // through the roadblock
+  else if (T > 26.6) { const k = ease((T - 26.6) / 3.4); set(70 - k * 8, [g.camx, 3 + k * 1.8, 7.7 + k * 2.8], [g.camx * .8, 1.35 + k * 2.6, -9]); }
+}
+window.renderAt = async t => {
+  if (!E) { await document.fonts.load('800 40px Rubik', 'מלון 24/7'); E = new Engine($('c'), { film: 1 }); const k = +Q.get('s') || .667; E.size(innerWidth * k & ~1, innerHeight * k & ~1); boot(); }
+  while (n <= Math.round(t * 60)) tick(); if (n > Math.round(t * 60) + 1) throw new Error('time runs backwards'); camera(t); E.draw(6);
+  const q = CAP.find(q => t >= q[0] && t < q[1]), h = $('h'); h.innerHTML = q ? q[2] : ''; let a = 0; if (q) { a = ease((t - q[0]) / .16) * (q[1] >= DURATION ? 1 : ease((q[1] - t) / .2)); h.style.opacity = a; h.style.transform = `scale(${1.12 - .12 * ease((t - q[0]) / .22)})`; h.style.transformOrigin = 'right center'; }
+  $('g').style.opacity = a * .75; $('k').innerHTML = Math.round(G.v * 3.6) + '<small>קמ״ש</small>'; $('b').firstElementChild.style.cssText = `transform:scaleX(${G.hp / 100});background:${G.hp < 35 ? '#ff3b4e' : G.hp < 70 ? '#ff9a3d' : '#7dffb0'}`; $('v').style.opacity = t > 26.9 ? 1 - ease((t - 26.9) / .3) : 1; $('black').style.opacity = Math.max(1 - ease(t / .3), ease((t - 29.4) / .6)); E.r.getContext().finish();
+};
+// the same run without pictures gives the sound its times
+window.score = async () => {
+  const V = THREE.Vector3; E = { mesh: g => new THREE.Mesh(g), mat: () => new THREE.MeshBasicMaterial(), scene: new THREE.Scene(), noMirror: [], skid() { }, noSkids() { }, burst() { }, stepParts() { }, cam: new THREE.PerspectiveCamera(), u: { uS: {}, uT: {}, uBend: {}, uCar: { value: new V() }, uDP: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uDC: { value: [0, 1, 2, 3].map(() => new V()) } }, rainU: { uO: { value: new V() }, uV: { value: new V() } } }; boot();
+  const c = new OfflineAudioContext(2, 44100 * DURATION, 44100), s = new Sound(c); while (n < DURATION * 60) { tick(); if (n % 2) hear(s, G, n / 60); } log.push([.95, 'wipe']); log.forEach(q => s.play(q[1], q[0], q[2] || 0)); s.next = .05; for (let t = .5; t < DURATION - .6; t += .5) { s.level = t < 4 ? 1.8 : t < 9.5 ? 2.2 : t < 17 ? .3 : t < 20 ? 1.2 : 2.6; s.music(t); }
+  s.m.gain.setValueAtTime(.8, DURATION - 1.4); s.m.gain.linearRampToValueAtTime(0, DURATION - .05);
+  const b = await c.startRendering(), L_ = b.getChannelData(0), R_ = b.getChannelData(1), o = new Int16Array(L_.length * 2); let pk = 0; for (let i = 0; i < L_.length; i++) pk = Math.max(pk, Math.abs(L_[i]), Math.abs(R_[i])); for (let i = 0; i < L_.length; i++) { o[i * 2] = L_[i] / pk * 30000; o[i * 2 + 1] = R_[i] / pk * 30000; } const u = new Uint8Array(o.buffer); let z = ''; for (let i = 0; i < u.length; i += 32768) z += String.fromCharCode(...u.subarray(i, i + 32768)); return { pcm: btoa(z), log, pk, track: track.filter((q, i) => i % 60 === 0) }; };
+</script></html>
