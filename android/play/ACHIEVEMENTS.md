@@ -61,7 +61,7 @@
 | `far1` | מרתון | לסיים מרוץ של 8 ק״מ | Marathon | Finish an 8 km race |
 | `dense1` | סלאלום | לנצח מרוץ עם הרבה הפרעות | Slalom | Win a race in heavy traffic |
 | `wheel1` | על גלגל אחד | ווילי ראשון עם טורבו | On one wheel | Your first wheelie with turbo |
-| `flip1` | עולם הפוך | סלטה ראשונה באופנוע | Upside down | Your first backflip on a motorcycle |
+| `flip1` | עולם הפוך | סלטה ראשונה באופנוע | World turned over | Your first backflip on a motorcycle |
 | `flip2x` | סחרחורת כפולה | סלטה כפולה | Seeing double | A double backflip |
 | `flip50` | אקרובט | 50 סלטות | Acrobat | 50 backflips |
 | `dead1` | אופס | להרוס את הרכב | Oops | Wreck the car |
