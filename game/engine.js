@@ -265,11 +265,6 @@ const FR = {
  vec3 a=mix(vec3(.066,.067,.07),vec3(.085,.083,.08),n1.a)*(.35+1.3*g);a+=vec3(.15,.147,.135)*smoothstep(.6,.78,st.a)*near*.55;a*=1.-track*.42;a=mix(a,a*vec3(.5,.5,.53),patchy*.75);a*=1.-max(seam*.75,crack*.4);
  float mi=mod(floor(al/24.),16.);vec2 mq=vec2(x+5.4-3.6*mod(mi*3.+floor(mi/4.),4.)-.55,mod(al,24.)-12.);float mr=length(mq);float hole=(1.-smoothstep(.47,.47+aa,mr));float ribs=max(step(.62,fract(mq.x*5.+.5)),step(.62,fract(mq.y*5.+.5)))*step(mr,.36)+step(.36,mr)*step(mr,.41);a=mix(a,vec3(.27,.265,.26)*(.3+1.15*ribs)*(.6+.6*st.a),hole*.95);a*=1.-(1.-smoothstep(.02,.045+aa,abs(mr-.5)))*.85;a=mix(a,vec3(.1,.1,.105)*(.7+.5*st.a),(1.-smoothstep(.6,.64+aa,mr))*smoothstep(.52,.54,mr));
  vec2 gq=vec2(abs(x)-7.22,mod(al+sign(x)*4.,24.)-12.);float gb=max(abs(gq.x)-.24,abs(gq.y)-.55);float grt=1.-smoothstep(0.,aa,gb);a=mix(a,mix(vec3(.004),vec3(.3,.3,.3),max(step(.52,fract(gq.y*8.)),step(.19,abs(gq.x)))),grt*.95);hole=max(hole,grt);
- vec2 aq=vec2(pq.x,mod(al+30.,96.)-48.);float ar=max(step(abs(aq.x),.09)*step(-2.,aq.y)*step(aq.y,.6),step(abs(aq.x),(2.-aq.y)*.32)*step(.6,aq.y)*step(aq.y,2.));
-#ifdef SEA
- if(jn)ar*=jo;
-#endif
- mk=max(mk,ar*step(abs(x),7.));
  a=mix(a,a*.6,pd.b*.6);
  a=mix(a,paint*(.55+.5*g),mk*(.55+.45*smoothstep(.3,.6,n1.a)));
  float wet=clamp(mix(.4,1.,pd.b)+track*.3-patchy*.12-hole*.5,0.,1.);vec4 rp=texture2D(tN,p/2.+vec2(uT*.05,-uT*.09));vec2 nn=(n1.rg-.5)*.55+(n2.rg-.5)*.35+(rp.rg-.5)*.3*pd.b+(st.rg-.5)*near*.55*(1.-pd.b);

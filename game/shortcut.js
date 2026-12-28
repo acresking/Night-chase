@@ -5,7 +5,7 @@
 const GAIN = L, { initDamage, reset, startPiece, enter, route, step, place, stepCourse } = Sim.prototype;
 const QUICK = ['mall', 'office', 'park', 'beach', 'gas', 'walk', 'roofs', 'stairs', 'tower', 'desert', 'mount', 'boat', 'metro', 'rail'];
 function paint(s) { // on the street, before the corner: arrows that bend into the side street
-  const b = new GB(), k = [.15, .85, 1]; for (let i = 0; i < 5; i++) for (const q of [-1, 1]) b.box(s * 4.6 + q * .42, .03, 26 - i * 6.5, 1.15, .02, .3, k, { glow: 1.5 + i * .5, ry: q * .62 });
+  const b = new GB(), k = [.15, .85, 1]; for (let i = 0; i < 5; i++) if (s < 0) b.box(s * 4.6, .03, 26 - i * 6.5, 1.9, .02, .26, k, { glow: 1.5 + i * .5 }); /* no arrows against those of the oncoming lanes */ else for (const q of [-1, 1]) b.box(s * 4.6 + q * .42, .03, 26 - i * 6.5, 1.15, .02, .3, k, { glow: 1.5 + i * .5, ry: q * .62 });
   for (let i = 0; i < 3; i++) for (const q of [-1, 1]) b.box(s * (5.1 + i * 1.15), .035, -7 + q * .42, 1.15, .02, .3, k, { glow: 4, ry: q * .62 * -s }); return b.geo();
 }
 Object.assign(Sim.prototype, {
