@@ -7,6 +7,8 @@ npm install
 CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=... npm run deploy
 ```
 
+השרת שהמשחק משתמש בו מחובר למאגר הזה: כל שינוי ב־`main` נבנה ועולה לבד (תיקייה `server`, בנייה `npm run build`, העלאה `npx wrangler deploy`).
+
 אחרי ההעלאה כותבים את הכתובת ב־`NET` שבתחילת `game/online.js` ובונים מחדש את האפליקציות. בכל שינוי בחוקי המשחק מעלים את `NET_V` ומעלים שוב את השרת.
 
 - **Room:** חדר לעד 4 נהגים. מי שהתנתק חוזר למקום שלו תוך 25 שניות.
