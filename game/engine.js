@@ -206,7 +206,7 @@ const FR = {
  if(uLv>1.5){vec4 t=texture2D(tN,vL.zy*.31+vL.x*.17);float w=smoothstep(.62,.8,texture2D(tN,vL.xz*.11+.3).a);a*=.78+.4*t.a;a=mix(a,vec3(.1,.085,.07),w*.35*step(e,.01));n=normalize(n+vec3(t.r-.5,t.g-.5,0.)*.1);g*=.8+.3*t.a;}
  vec3 c=lit(vP,n,v,a,g);if(uLv>1.5){float f=.05+.95*pow(clamp(1.-dot(n,v),0.,1.),5.);c+=env(vP,reflect(-v,n))*g*g*(f+.09);}
  float ph=fract(uT*2.6);float fl=vM.z<.5?1.:(vM.z<1.5?step(ph,.5):step(.5,ph))*(.55+.45*step(.5,fract(uT*13.)));
- if(uLv<3.5)c=mix(c,vC*(.55+.3*min(e,1.)),step(.01,e));else c+=vC*texture2D(tD,vU).rgb*e*fl;
+ if(uLv<3.5)c=mix(c,vC*texture2D(tD,vU).rgb*(.55+.3*min(e,1.)),step(.01,e));else c+=vC*texture2D(tD,vU).rgb*e*fl;
  gl_FragColor=vec4(fogged(c,vB),1.);}`,
   bld: `uniform sampler2D tA,tM,tS;void main(){vec3 n=normalize(vN),v=normalize(vw(vP,vB));float side=step(.5,abs(n.x));vec2 q=vec2(side>.5?vL.z*(n.x>0.?-1.:1.):vL.x*(n.z<0.?-1.:1.),vP.y);
  vec2 uv=vec2(q.x/19.2,(q.y-4.6)/25.6);vec3 m=texture2D(tM,uv).rgb;vec3 a,em=vec3(0.);float g=.15;float roof=step(.5,n.y);

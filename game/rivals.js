@@ -14,7 +14,7 @@ class Rec {
   // the best five seconds: many different things close together
   best() {
     if (this.top) return this.top; const M = this.mk, W = 300; let b = null; for (let i = 0; i < M.length; i++) { const seen = {}; let s = 0, m = M[i], j = i; for (; j < M.length && M[j][0] - M[i][0] < W; j++) { const [, k, w] = M[j], n = seen[k] = (seen[k] || 0) + 1; s += w * .62 ** (n - 1); if (w > m[2]) m = M[j]; } if (!b || s > b.w) b = { w: s, k: m[1], p: m[0], a: M[i][0], b: M[j - 1][0] }; }
-    if (!b) return this.top = { w: 0, k: '', p: Math.max(0, this.n - 150), a: Math.max(0, this.n - 260), b: this.n }; b.b = Math.max(b.b, b.p); b.a = Math.max(0, Math.min(b.a, b.p) - 80); b.b = Math.min(this.n, b.b + 95, b.a + 520); if (b.p > b.b - 60) b.a = Math.max(b.a, b.p - 330), b.b = Math.min(this.n, b.p + 95); return this.top = b;
+    if (!b) return this.top = { w: 0, k: '', p: Math.max(0, this.n - 150), a: Math.max(0, this.n - 260), b: this.n }; b.b = Math.max(b.b, b.p); b.a = Math.max(0, Math.min(b.a, b.p) - 80); b.b = Math.min(this.n, b.b + 95, b.a + 520); { const l = M.find(m => m[1] === 'loop' && m[0] >= b.a && m[0] <= b.b); if (l) { b.k = 'loop'; b.p = Math.max(0, l[0] - 85); b.a = Math.max(0, l[0] - 260); b.b = Math.min(this.n, l[0] + 70); return this.top = b; } } /* the whole ring, from the way in, slowly over the top */ if (b.p > b.b - 60) b.a = Math.max(b.a, b.p - 330), b.b = Math.min(this.n, b.p + 95); return this.top = b;
   }
   // where this car was at a step
   where(i, o = {}) {
