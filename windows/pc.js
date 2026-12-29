@@ -13,7 +13,7 @@
   };
   const was = tr; tr = function (s, ...v) { if (typeof s === 'string' && s in W) return W[s][TONGUES.indexOf(LOOK.now)]; return was(s, ...v); }; for (const k in W) EN[k] ??= W[k][1];
   PC.on((c, a, b, d) => { if (c === 'link') window.onLink(a, b, d); else if (c === 'full') sw(a); else if (c === 'fresh') window.onFresh(a, b); });
-  const q = document.createElement('button'); q.className = 'sec'; q.id = 'toQuit'; q.textContent = 'יציאה מהמשחק'; $('toSet').after(q); q.onclick = () => { save(); PC.quit(); };
+  const q = document.createElement('button'); q.id = 'toQuit'; q.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M10 12h10M16 8l4 4-4 4"/></svg><span>יציאה</span>'; $('toSet').after(q); q.onclick = () => { save(); PC.quit(); };
   const f = document.createElement('button'); f.className = 'opt sw'; f.setAttribute('role', 'switch'); f.innerHTML = '<span>מסך מלא</span><i></i>'; $('rep').before(f); const sw = v => { f.setAttribute('aria-checked', !!v); }; sw(PC.full); f.onclick = () => PC.setFull(f.getAttribute('aria-checked') !== 'true');
   let last = ''; const save = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('nightchase.')) o[k] = localStorage.getItem(k); } const s = JSON.stringify(o); if (s !== last) { last = s; PC.save(o); } }; setInterval(save, 4000); addEventListener('pagehide', save);
   let st = 0; setInterval(() => { const s = mode === 'play' ? 2 : 1; if (s !== st) PC.state(st = s); }, 500); addEventListener('blur', () => { if (mode === 'play' && kind !== 'lan') pause(); });
