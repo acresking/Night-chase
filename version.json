@@ -1,15 +1,15 @@
 {
- "v": "2.8",
+ "v": "2.9",
  "android": {
-  "code": 19,
+  "code": 20,
   "min": 26,
   "file": "night-chase.apk",
-  "size": 552727,
-  "sha256": "583c35055416b59e9ad753345a35f780a98ddd3e472eba498ecb6dccbd40e930"
+  "size": 556888,
+  "sha256": "d311316ae030594c856775c640b0d47962f4e2718dabc8507c4c6826f8fa19da"
  },
  "pc": {
   "shell": 1,
   "file": "windows/update.gz",
-  "sha256": "8bdc7e326d6568a7509d4d99f78dfcd775b3eaf0ad774e5225f76199611df4ae"
+  "sha256": "e3b0da298fa6a332a31bd6fc7f1329784720f2430603e9773ae7f2ee88520436"
  }
 }

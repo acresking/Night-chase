@@ -361,7 +361,7 @@ class Engine {
     this.inst(cb.geo(), Array.from({ length: 18 }, () => one(0, 10 + R() * 7, R() * L, 1)), sol, DS);
     // gantries with signals
     const gt = new GB().box(0, 7.1, 0, 17, .16, .3, P).box(0, 7.7, 0, 17, .1, .1, P); for (let i = 0; i < 18; i++) gt.box(-8.1 + i * .95, 7.4, 0, .06, .75, .06, P, { rz: i % 2 ? .6 : -.6 }); for (const s of [-1, 1]) gt.box(s * 8.4, 3.8, 0, .24, 7.6, .24, P);
-    for (const x of [-5.4, -1.8, 1.8, 5.4]) gt.box(x, 6.55, x < 0 ? -.1 : .1, .42, .95, .2, BLK).box(x, 6.28, x < 0 ? -.22 : .22, .24, .24, .03, [.1, 1, .55], { glow: 7 }); this.inst(gt.geo(), [40, 136, 232, 328].map(a => one(0, 0, a)), sol, D);
+    for (const x of [-5.4, -1.8, 1.8, 5.4]) gt.box(x, 6.55, x < 0 ? -.1 : .1, .42, .95, .2, BLK).box(x, 6.28, x < 0 ? -.22 : .22, .24, .24, .03, [.1, 1, .55], { glow: 7 }); this.gan = this.inst(gt.geo(), [40, 136, 232, 328].map(a => one(0, 0, a)), sol, D);
     // parked cars behind the barrier
     if (window.modelCar || typeof modelCar === 'function') [['sedan', '#54606b', 0], ['hatch', '#7d1f1c', 1], ['suv', '#1f3d4d', 0], ['hatch', '#8d8f8a', 2], ['sedan', '#17191c', 3]].forEach(([k, h, look]) => this.inst(modelCar(k, h, { on: 0, look }), both(this.lite ? 2 : 5, s => one(s * 9.95, .18, R() * L, s)), sol, DS));
     // drones with red lights
@@ -369,8 +369,8 @@ class Engine {
     // neon signs
     const sg = this.mat('sign', 1), T = [], bx = new THREE.BoxGeometry(1, 1, 1);
     for (const s of [-1, 1]) for (let i = 0; i < 26; i++) { const h = 3 + R() * 3.4, w = h / 3; T.push([s * (11 - w / 2 - .1), 6 + R() * 8, i * L / 26 + R() * 8, 1, w, h, .22, 1, 1, 1, R() * 8 | 0]); }
-    [88, 184, 280, 376].forEach((a, i) => T.push([i % 2 ? -4 : 4, 8.4, a, 1, 5, 2.5, .2, 1, 1, 1, 8 + i])); { const br = new GB(); for (const y of [-.36, .36]) br.box(0, y * 3.4, 0, 1.3, .1, .1, P).box(.5, y * 3.4, 0, .1, .34, .34, P); this.inst(br.geo(), T.slice(0, 52).map(q => one(Math.sign(q[0]) * 10.7, q[1], q[2], Math.sign(q[0]))), sol, DS); } this.inst(bx, T, sg, D);
-    const gp = new GB().box(0, 8.3, 0, 22, .12, .12, P); this.inst(gp.geo(), [88, 184, 280, 376].map(a => one(0, 0, a)), sol, D);
+    [88, 184, 280, 376].forEach((a, i) => T.push([i % 2 ? -4 : 4, 8.4, a, 1, 5, 2.5, .2, 1, 1, 1, 8 + i])); { const br = new GB(); for (const y of [-.36, .36]) br.box(0, y * 3.4, 0, 1.3, .1, .1, P).box(.5, y * 3.4, 0, .1, .34, .34, P); this.inst(br.geo(), T.slice(0, 52).map(q => one(Math.sign(q[0]) * 10.7, q[1], q[2], Math.sign(q[0]))), sol, DS); } this.ovr = [[this.inst(bx, T, sg, D), 52]];
+    const gp = new GB().box(0, 8.3, 0, 22, .12, .12, P); this.ovr.push([this.inst(gp.geo(), [88, 184, 280, 376].map(a => one(0, 0, a)), sol, D), 0], [this.gan, 0]);
     // light beams
     const cone = new THREE.CylinderGeometry(.25, 3.7, 7.5, 24, 1, true); cone.translate(0, 3.75, 0);
     this.vol.push(this.inst(cone, both(16, (s, i) => one(s * 6.4, .1, i * 24 + (s > 0 ? 0 : 12))), this.mat('cone', 1, {}, { blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }), { nomirror: 1 }));

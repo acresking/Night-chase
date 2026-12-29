@@ -41,7 +41,7 @@ class Sim {
     if (!this.script) { this.slowT -= STEP; this.slow = this.slowT > 0 ? .3 : 1; if (!this.goal) this.task(); } const dt = STEP * this.slow, R = this.R, e = this.e; this.t += dt; this.stepFeel(inp, dt); this.stepCourse(dt); const top = (this.dead ? 0 : 62 + (this.moto ? 9 : 0) + (this.script ? Math.min(this.t * .2, 26) : 40 * this.hard()) - (this.daze || 0) * 20 + (this.draft > 0 ? 5 : 0) - (this.dr ? 3 : 0) - this.effect('F') * 12 + this.rush + (this.padT > 0 ? 30 : 0)); this.draft -= dt; this.landT -= dt;
     this.boosting = !!(inp.nitro && this.nitro > 0 && !this.dead); if (this.boosting) this.nitro = Math.max(0, this.nitro - (this.sup ? 23 : 25) * dt); if (this.boosting && !this.wasB) { this.v += this.sup ? 24 : 9; this.kick = this.sup ? 1.7 : 1; } this.wasB = this.boosting; this.kick *= Math.exp(-dt * 4); this.boost = lerp(this.boost, this.boosting ? 1 : this.padT > 0 ? .85 : 0, 1 - Math.exp(-dt * 11));
     this.v = this.man && !this.boosting && !(this.padT > 0) && !this.dead ? this.pedal(top, dt) : Math.max(0, this.v + ((top + this.boost * ((this.sup ? 56 : 34) + (this.moto ? 6 : 0)) * (1 - .35 * this.effect('B'))) - this.v) * (1 - Math.exp(-dt * (this.boosting ? 3.2 : this.dead ? 1.4 : 1.25))));
-    if (this.dead) { this.dead += dt; this.spin += dt * Math.max(0, 5 - this.dead * 3); }
+    if (this.dead) { this.dead += dt; this.spin += dt * Math.max(0, 5 - this.dead * 3) + dt * (this.spinK || 0); this.spinK = (this.spinK || 0) * Math.exp(-dt * 2.4); if (Math.abs(this.spinK) > .05) this.tx = this.x; }
     else { const lo = this.cen - this.hw, hi = this.cen + this.hw; if (this.ringEase = inp.aim == null ? .15 : 1, inp.aim != null) { this.u = clamp(inp.aim, -6.2, 6.2); this.tx = this.cen + this.u * this.hw / 6.2; } else { const p = this.pull(); this.tx = clamp(this.x + (inp.steer || 0) * (3 + Math.min(this.man ? 5 : 99, Math.abs(p))), lo, hi); this.u = (this.tx - this.cen) * 6.2 / this.hw; } }
     // drift: held, the tail comes out and a turbo charges; a very sharp move slides a little by itself
     this.stepDrift(inp, dt);
@@ -88,7 +88,7 @@ class Sim {
       }
       if (o.opp && !this.script) { if (!o.honk && rel > 0 && rel < 75 && Math.abs(o.x - this.x) < 1.7 && !this.dead) { o.honk = 1; this.on('honk', { x: o.x, a: o.a, kind: o.kind }); if (R() < .6) o.tx = this.x < -3.4 ? -1.9 : -5.6; } } if (o.post && o.v > 0) o.v = Math.max(0, o.v - 14 * dt); o.a += o.v * dt;
       // against the player
-      if (this.dead || this.y > 1.15 || this.fall) continue; const r2 = o.a - this.S, dx = o.x - this.x, ow = o.w + (this.moto ? .42 : 1.08) - .12, ol = o.l + (this.moto ? 1.2 : 2.35) - .15, sm = this.boost > .5 && !(this.moto && !this.small(o));
+      if (this.dead || this.aloft(o) || this.fall) continue; const r2 = o.a - this.S, dx = o.x - this.x, ow = o.w + (this.moto ? .42 : 1.08) - .12, ol = o.l + (this.moto ? 1.2 : 2.35) - .15, sm = this.boost > .5 && !(this.moto && !this.small(o));
       if (Math.abs(r2) < ol && Math.abs(dx) < ow) {
         const px = ow - Math.abs(dx), pz = ol - Math.abs(r2), s = Math.sign(dx) || 1;
         if (o.chase) { // side against side: whoever pushes harder wins

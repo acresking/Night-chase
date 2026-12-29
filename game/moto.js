@@ -135,7 +135,7 @@ Object.assign(Sim.prototype, {
   grip() { this.slickT = Math.max(0, (this.slickT || 0) - STEP * this.slow); const z = this.zn, in_ = z && this.S > z.a && this.S < z.a + z.len; return (in_ && (z.view || ROOF[z.k]) ? .86 : .7) * (this.slickT > 0 ? .3 : 1); },
   // past two cars at once, one on each side
   between(o, dx) { const w = this.gapS; this.gapS = { s: Math.sign(dx), t: this.t, o }; if (this.moto && w && w.o !== o && w.s !== Math.sign(dx) && this.t - w.t < .32) { this.gapS = null; this.points(250, 'בין המכוניות!'); this.nitro = Math.min(100, this.nitro + 12); this.did('gap'); } },
-  points(n, why) { if (this.moto && this.dead) return; return points.call(this, n, why); },
+  points(n, why) { if (this.dead > (this.moto ? 0 : .3)) return; return points.call(this, n, why); },
   slip(d, n) { return this.moto ? (d + n) / 2 : this.dr ? d : n; }, // how fast a bend is taken: a motorcycle always leans, a car only when it drifts
   stepDrift(inp, dt) {
     if (!this.moto) return stepDrift.call(this, inp, dt); const e = this.e, press = !!inp.drift; this.stepFlip(press, dt); if (!press) this.tip = 0; const hold = press && !this.tip && !this.dead && !this.y && !this.fall && !this.loop;
