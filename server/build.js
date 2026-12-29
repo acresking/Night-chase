@@ -19,7 +19,7 @@ ${list.map(f => `// ---- ${f}\n` + read(f).replace(/^'use strict';/m, '')).join(
     const seen = !daily && Array.isArray(j.seen) ? j.seen.filter(s => typeof s === 'string' && s.length < 16).slice(0, 60) : [], r = Rec.open(JSON.stringify(j), { race: daily ? 1 : 0, rules: [1, 1, 1], far: 0, seen, lane: LANE[0] }, max);
     if (!r || r.tc.length) return null; e.lite = r.lite; const G = shade(base); G.on = () => { }; begin(G, r); let k = 0, best = 0;
     for (let i = 0; i < r.n; i++) {
-      while (k < r.ev.length && r.ev[k][0] <= i) { const [, q, v] = r.ev[k++]; if (q === 'v' ? !daily || !(G.dead > 1.5) : q === 'g' ? v : q !== 'j' && !(q === 'r' && !v)) return null; act(G, q, v); }
+      while (k < r.ev.length && r.ev[k][0] <= i) { const [, q, v] = r.ev[k++]; if (q === 'v' ? true /* a wreck ends the drive, on the track of the day too */ : q === 'g' ? v : q !== 'j' && !(q === 'r' && !v)) return null; act(G, q, v); }
       G.step(r.at(i)); best = G.score; if (daily) { if (G.S - G.s0 + (G.loop || 0) >= LENS[1]) return { v: Math.round((i + 1) * STEP * 1000), n: i + 1 }; } else if (G.dead > 2) break;
     }
     return daily ? null : { v: Math.round(best), d: Math.round(G.dist), n: r.n };

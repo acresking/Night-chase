@@ -1,31 +1,37 @@
-// Everything up there and everybody behind: signs and gantries stop a flying car, roofs carry it, and traffic sees a wreck on the road.
+// Everything up there and everybody behind: a flying car smashes through signs and gantries, roofs carry it, and traffic sees a wreck on the road.
 'use strict';
 {
-const { reset, hitCourse, hitGate, put, step, place, deck, leap } = Sim.prototype;
-const ROOF_Y = 4.42, HL = 13, CAR = 1.2, NOSE = 2.1; // the roof of the garage and half its length; the height and half the length of the car
+const { initDamage, reset, hitCourse, hitGate, step, place, deck, leap } = Sim.prototype;
+const S2 = [-1, 1], HL = 13, ROOF_Y = 4.42, CAR = 1.2, NOSE = 2.1; // the roof of the garage and half its length; the height and half the length of the car
 const TOP = { sedan: 1.45, sport: 1.25, taxi: 1.5, hatch: 1.5, suv: 1.8, wagon: 1.5, pickup: 1.6, cop: 1.6, van: 2.15, amb: 2.6, ice: 2.4, tow: 2.3, limo: 1.45, tractor: 2.7, moto: 1.3, bus: 3.35, truck: 3.2, fire: 3.2, garb: 3.2, mixer: 3.2, tank: 3.25 };
 Object.assign(Sim.prototype, {
-  reset(s) { this.clr = null; this.bonkT = 0; this.gRoof = null; this.spinK = 0; return reset.call(this, s); },
+  initDamage() {
+    initDamage.call(this); const P = [.05, .055, .06], g = this.geo, half = (w, h, k, e) => new GB().box(0, 0, 0, w, h, .12, k, { gloss: .6, glow: .4 }).box(0, h / 2 - .06, .07, w, .07, .03, e, { glow: 2.4 }).box(0, -h / 2 + .06, .07, w, .07, .03, e, { glow: 2.4 }).box(w * .1, 0, .07, w * .5, h * .16, .03, e, { glow: 1.6, rz: .3 }).geo();
+    g.pcB = half(2.1, 2.6, [.01, .05, .2], [1, 1, 1]); g.pcS = half(2.4, 2.4, [.06, .012, .05], [1, .25, .6]); g.pcG = half(3.6, 1.9, [.02, .06, .045], [.12, 1, .45]); { const b = new GB().box(0, -.3, 0, 4.2, .16, .3, P).box(0, .3, 0, 4.2, .1, .1, P); for (let i = 0; i < 4; i++) b.box(-1.5 + i, 0, 0, .06, .75, .06, P, { rz: i % 2 ? .6 : -.6 }); g.pcT = b.geo(); }
+    g.pcL = new GB().box(0, 0, 0, .42, .95, .2, [.012, .012, .014]).box(0, -.27, .12, .24, .24, .03, [.1, 1, .55], { glow: 7 }).geo(); g.pcP = new GB().box(0, 0, 0, 5, .12, .12, P).geo();
+    { const b = new GB(); for (const s of S2) b.box(s * 8.4, 3.8, 0, .24, 7.6, .24, P).box(s * 7.7, 7.02, .1, 1.5, .16, .3, P, { rz: s * .12, ry: s * .3 }).box(s * 7.9, 7.66, .1, 1.1, .1, .1, P, { rz: s * .3 }); g.gstub = b.geo(); } { const b = new GB(); for (const s of S2) b.box(s * 9.6, 7.9, .4, 2.9, .12, .12, P, { rz: s * .3, ry: s * .35 }); g.pstub = b.geo(); }
+  },
+  reset(s) { this.gone = []; this.bonkT = 0; this.gRoof = null; this.spinK = 0; return reset.call(this, s); },
   hi() { return this.base + this.y - this.ground(this.S, this.x); }, // over the street
   aloft(o) { const t = TOP[o.kind] || 1.5; return this.hi() > (t > 2.4 ? t - .7 : 1.15); }, // high enough to miss it
-  leap(n) { if (this.clr) this.clr = this.clr.map(a => a + n); return leap.call(this, n); },
-  // where a geyser waits, the gantries further on are taken down for the flight
-  put(k, x, a, o) { if (k === 'lid') this.clr = [a, a + 290]; return put.call(this, k, x, a, o); },
-  // what hangs over the street between two places: [a, lowest, highest, half width, middle, object]
+  leap(n) { this.gone = this.gone.map(a => a + n); return leap.call(this, n); },
+  // what hangs over the street between two places: [a, lowest, highest, half width, middle, what it is, object]
   above(a0, a1) {
-    const l = [], z = [this.zn, this.nz], C = this.clr, city = a => !(C && a > C[0] && a < C[1]) && !z.some(q => q && MODE[q.k] !== 1 && a > q.a - 1 && a < q.a + q.len + 1);
-    if (!this.fr) for (let n = Math.ceil((a0 - 40) / 48); n * 48 + 40 <= a1; n++) { const a = n * 48 + 40; if (!city(a)) continue; if (n & 1) { const x = ((n - 1) / 2) & 1 ? -4 : 4; l.push(Math.abs(this.x - x) < 3.3 ? [a, 7.15, 9.65, 3.3, x] : [a, 8.24, 8.36, 99, 0]); } else l.push([a, 6.15, 7.8, 99, 0]); }
-    for (const o of this.ents) { if (o.key === 'sgcross' || o.key === 'sground') l.push([o.a, 5.4, 8.4, 99, 0, o]); else if (o === this.arch) l.push([o.a, 8.2, 11.9, 99, 0]); else if (o.key === 'gate') l.push([o.a - HL - 6, 8.9, 13.5, 3.2, o.sd * 7.1], [o.a - HL, 4, 6.35, 4.8, o.sd * 6.75]); } return l.filter(q => q[0] >= a0 && q[0] <= a1);
+    const l = [], z = [this.zn, this.nz], city = a => !this.gone.some(b => Math.abs(b - a) < 1) && !z.some(q => q && MODE[q.k] !== 1 && a > q.a - 1 && a < q.a + q.len + 1);
+    if (!this.fr) for (let n = Math.ceil((a0 - 40) / 48); n * 48 + 40 <= a1; n++) { const a = n * 48 + 40; if (!city(a)) continue; if (n & 1) { const x = ((n - 1) / 2) & 1 ? -4 : 4; l.push(Math.abs(this.x - x) < 3.3 ? [a, 7.15, 9.65, 3.3, x, 'S'] : [a, 8.24, 8.36, 99, 0, 'P']); } else l.push([a, 6.15, 7.8, 99, 0, 'T']); }
+    for (const o of this.ents) { const k = o.key; if (k.startsWith('sbcross') || k.startsWith('sbround')) l.push([o.a, 5.6, 8.3, 2.9, 4.6 * k.slice(-1) - 4.6, 'B', o]); else if (o === this.arch) l.push([o.a, 8.2, 11.9, 99, 0, 'A']); else if (k === 'gfR' || k === 'gfL') l.push([o.a, 4.42, 6.35, 4.8, Math.sign(o.x) * 6.75, 'G', o]); else if (k === 'ghR' || k === 'ghL') l.push([o.a, 8.9, 13.5, 3.2, Math.sign(o.x) * 7.1, 'G', o]); } return l.filter(q => q[0] >= a0 && q[0] <= a1);
   },
-  bonk(q) {
-    const [a, lo, hi, , , o] = q, h = this.hi(), e = this.e, R = this.R, under = h + CAR - lo, over = hi - h, first = this.t > this.bonkT, m = this.moto ? 1.1 : NOSE; if (this.dead) { this.S = Math.min(this.S, a - m - .05); this.v = 0; return; } this.bonkT = this.t + .5;
-    if (under < .35 || over < .35) { if (under < over) { this.y = Math.max(.05, this.y - under); this.vy = Math.min(this.vy, -1.5); } else { this.y += over; this.vy = Math.max(this.vy, 1.5); } if (first) { this.v *= .94; this.shake = Math.max(this.shake, .5); this.on('scrape', { x: this.x }); this.hurt(4, 'F', 0); } e.burst(this.x, under < over ? this.y + CAR : this.y, -1.5, 14, 'spark', this.v * .4); return; } // it brushes the edge
-    this.S = Math.min(this.S, a - m - .05); this.v = Math.min(this.v * .15, 8); this.kick = 0; this.vy = Math.min(this.vy, 0); if (!first) return; if (o) o.hitT = 1.2;
-    this.vy = Math.min(this.vy, -2.5); this.pitch = -.3; this.vx += (R() - .5) * 6; this.shake = Math.max(this.shake, 1.1); this.flash = Math.max(this.flash, .1); e.burst(this.x, this.y + .7, -m, 40, 'spark', 6); for (let i = 0; i < 8; i++) this.bit(i % 3 ? 'chipW' : 'chipK', this.x + (R() - .5) * 2.4, this.y + .4 + R(), -m, (R() - .5) * 9, 2 + R() * 5, -4 - R() * 8); this.on('crash', { x: this.x }); this.on('clank'); this.on('note', { why: 'התנגשת בשלט!' }); this.hurt(14, 'F', 0);
+  // it breaks: the pieces fly ahead and to the sides, the car goes on through
+  burstSign(q) {
+    const [a, lo, hi, w, mid, k, o] = q, R = this.R, h = this.hi(), y = (lo + hi) / 2, first = this.t > this.bonkT, X = w > 9 ? this.x : mid, up = this.ground(this.S, this.x), z = this.S - a, bit = (g, x, y, vx, vy, dv) => this.bit(g, x, up + y, z, vx, vy, dv); this.bonkT = this.t + .4;
+    if (o) { this.ents = this.ents.filter(p => p !== o && !(k === 'B' && Math.abs(p.a - o.a) < .5 && p.key.startsWith('to') && p.key.endsWith('LCR'[+o.key.slice(-1)])) || (this.free(p), false)); if (k === 'G' && h < 3.6) { this.y = Math.max(0, this.y - h + 2.7); this.vy = Math.min(this.vy, 0); } /* the roof is over it: in it goes */ } else if (k !== 'A') { this.gone.push(a); if (this.gone.length > 6) this.gone.shift(); this.put(k === 'T' ? 'gstub' : 'pstub', 0, a, { kind: 'deco' }); }
+    if (k === 'T') { for (const s of S2) bit('pcT', X + s * 2.6, y, s * (4 + R() * 4), 2 + R() * 4, -3 + R() * 6); for (const s of S2) bit('pcL', X + s * 1.8, y - .4, s * (2 + R() * 5), 3 + R() * 4, R() * 8); } else if (k === 'P' || k === 'S') bit('pcP', X, 8.3, (R() - .5) * 6, 2 + R() * 3, R() * 6);
+    if (k === 'S' || k === 'B' || k === 'G') for (const s of S2) bit(k === 'S' ? 'pcS' : k === 'B' ? 'pcB' : 'pcG', X + s * (k === 'G' ? 1.9 : 1.2), y, s * (3 + R() * 5), 2 + R() * 4, 2 + R() * 8); for (let i = 0; i < 6; i++) bit(i % 3 ? 'chipW' : 'chipK', this.x + (R() - .5) * 3, h + .5 + R(), (R() - .5) * 11, 2 + R() * 5, R() * 12);
+    this.e.burst(this.x, this.y + .7, -2, 34, 'spark', this.v * .5); if (!first) return; this.v *= k === 'P' ? .97 : .9; this.shake = Math.max(this.shake, .8); this.flash = Math.max(this.flash, .06); this.vx += (R() - .5) * 3; this.on('crash', { x: this.x }); this.on('clank'); this.points(150, 'שברת את השלט!'); this.did('smash'); this.hurt(4, 'F', 0);
   },
   step(inp) {
     const S0 = this.S, r = step.call(this, inp); if (this.script || this.fall || this.loop) return r;
-    if (this.S > S0 && this.S - S0 < 9 && this.hi() > 2.6) { const m = this.moto ? 1.1 : NOSE; for (const q of this.above(S0 + m - .06, this.S + m)) { const h = this.hi(); if (h + CAR > q[1] && h < q[2] && Math.abs(this.x - q[4]) < q[3]) this.bonk(q); } } return r;
+    if (!this.dead && this.S > S0 && this.S - S0 < 9 && this.hi() > 2.6) { const m = this.moto ? 1.1 : NOSE; for (const q of this.above(S0 + m - .06, this.S + m)) { const h = this.hi(); if (h + CAR > q[1] && h < q[2] && Math.abs(this.x - q[4]) < q[3]) this.burstSign(q); } } return r;
   },
   // the garage has a roof to come down on and to drive along
   deck(b) {
@@ -35,7 +41,7 @@ Object.assign(Sim.prototype, {
   },
   hitGate(o, dt) { if (!o.in && this.hi() > 2 && Math.abs(o.a - this.S) < HL + 4) return; return hitGate.call(this, o, dt); }, // over it, not through it
   hitCourse(o, r, dx) {
-    const dt = STEP * this.slow; if (o.hitT > 0) { o.hitT -= dt; o.rx = -Math.sin(o.hitT * 17) * o.hitT * .035; }
+    const dt = STEP * this.slow;
     if (this.script || this.fall || this.loop) return hitCourse.call(this, o, r, dx);
     if (o.kind === 'train') { if (this.dead && o.tv && r * o.tv < 0 && Math.abs(dx) < o.w + 1.2) { const g = Math.abs(r) - o.l - 3; if (g < 60) { o.tv0 = o.tv0 || o.tv; o.tv = Math.sign(o.tv) * Math.min(Math.abs(o.tv), Math.sqrt(Math.max(0, g) * 60)); if (g < .5) o.tv = 0; o.wait = 60; } } }
     else if (MASS[o.kind] && !o.gone) { if (o.sq > 0) { o.sq -= dt; o.y = o.sq > 0 ? -Math.sin(o.sq / .4 * Math.PI) * .16 : 0; } if (!o.wreck && !(o.xc && !(this.zn && this.zn.c))) { if (this.dead) this.meet(o, dt); else if (this.y > 0 && this.vy <= 0) this.tread(o); } }
@@ -61,8 +67,8 @@ Object.assign(Sim.prototype, {
     const M = massOf(o), k = M / (M + 1.6) * cl, d = F > 0 ? 1 : -1, sx = Math.sign(this.x - (this.x + dx)) || (this.R() < .5 ? -1 : 1); o.hitD = this.t + .7; this.v = clamp(this.v + d * c * k * .8, 0, 45); this.vx = clamp(this.vx + d * s * k + sx * 3, -14, 14); this.spinK = sx * Math.min(7, 2 + cl * .16); this.shake = Math.max(this.shake, .9); if (!this.y) { this.y = .05; this.vy = 1.5 + Math.min(3.5, cl * .09); this.hop = 1; }
     this.e.burst(this.x + dx * .5, .8, -r * .5, 30, 'spark', this.v * .4); for (let i = 0; i < 5; i++) this.bit(i & 1 ? 'chipY' : 'chipK', this.x, .8, -r * .4, (this.R() - .5) * 10, 3 + this.R() * 5, 2); if (M < 5) { if (q) this.toRoad(o, r, dx, dh); this.wreck(o, -sx * (2 + this.R() * 3), 2.5 + Math.min(4, cl * .08), -cl * .5 * c * d); } else { set(Math.max(0, now - cl * 1.6 / (M + 1.6) - 3)); this.on('crash', o); }
   },
-  place(ex) {
-    const V = this.e.ovr, C = this.clr; if (V && V.length) for (const [m, from] of V) { const A = m.geometry.attributes.iA; for (let i = from; i < m.geometry.instanceCount; i++) { let k = 1; if (C) { const s = this.S - 48, a = s + (((A.array[i * 4 + 2] - s) % L) + L) % L; if (a > C[0] && a < C[1]) k = 0; } if (A.array[i * 4 + 3] !== k) { A.array[i * 4 + 3] = k; A.needsUpdate = true; } } } return place.call(this, ex);
+  place(ex) { // a broken one is not drawn any more
+    const V = this.e.ovr, C = this.gone, s = this.S - 48; if (V && (C.length || this.wasGone)) { this.wasGone = C.length; for (const [m, from] of V) { const A = m.geometry.attributes.iA; for (let i = from; i < m.geometry.instanceCount; i++) { const a = s + (((A.array[i * 4 + 2] - s) % L) + L) % L, k = C.some(b => Math.abs(b - a) < 1) ? 0 : 1; if (A.array[i * 4 + 3] !== k) { A.array[i * 4 + 3] = k; A.needsUpdate = true; } } } } return place.call(this, ex);
   }
 });
 }
