@@ -1,7 +1,7 @@
 {
   "name": "night-chase",
   "productName": "Night Chase",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Night Chase",
   "author": "Night Chase",
   "main": "main.js",
@@ -44,6 +44,12 @@
       "!**/*.d.ts"
     ],
     "asar": true,
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
     "asarUnpack": [
       "node_modules/steamworks.js/**"
     ],

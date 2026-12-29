@@ -8,6 +8,10 @@
     { "name": "BOARD", "class_name": "Board" },
     { "name": "JUDGE", "class_name": "Judge" }
   ] },
+  "ratelimits": [
+    { "name": "DOOR", "namespace_id": "7101", "simple": { "limit": 40, "period": 60 } },
+    { "name": "TAP", "namespace_id": "7102", "simple": { "limit": 120, "period": 60 } }
+  ],
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room", "Lobby", "Board", "Judge"] }],
   "observability": { "enabled": false }
 }
