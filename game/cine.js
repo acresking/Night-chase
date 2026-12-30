@@ -8,7 +8,7 @@ const WORTH = { boom: 6, geyser: 7, loop: 9, train: 4, kill: 4, bike: 2, glass: 
 const RATES = [1, 2, 4, .25, .5], RNAME = { 1: '×1', 2: '×2', 4: '×4', .25: '×¼', .5: '×½' }, EYES = ['מעקב', 'קולנועי', 'מתוך הרכב'];
 class Cine {
   constructor(el, h) {
-    this.el = el; this.h = h; this.q = {}; for (const k of ['x', 'ti', 'su', 'who', 'pl', 'rg', 'tm', 'sp', 'ey', 'sk', 'ld']) this.q[k] = el.querySelector('.' + k); this.on = false; const q = this.q; q.x.onclick = q.sk.onclick = () => this.close(); q.pl.onclick = () => { if (this.tape && this.tape.end) this.load(this.who, 0); this.run = !this.run; this.look(); };
+    this.el = el; this.h = h; this.q = {}; for (const k of ['x', 'ti', 'su', 'who', 'pl', 'rg', 'tm', 'sp', 'ey', 'sk', 'ld', 'km']) this.q[k] = el.querySelector('.' + k); this.on = false; const q = this.q; q.x.onclick = q.sk.onclick = () => this.close(); q.pl.onclick = () => { if (this.tape && this.tape.end) this.load(this.who, 0); this.run = !this.run; this.look(); };
     q.sp.onclick = () => { this.rate = RATES[(RATES.indexOf(this.rate) + 1) % RATES.length]; this.look(); }; q.ey.onclick = () => { this.eye = (this.eye + 1) % 3; this.look(); }; q.rg.oninput = () => { this.drag = true; q.tm.textContent = this.time(+q.rg.value); }; q.rg.onchange = () => { this.drag = false; this.load(this.who, +q.rg.value); };
   }
   time(i) { const s = i / 60 | 0, n = this.recs[this.who].n / 60 | 0, f = v => `${v / 60 | 0}:${String(v % 60).padStart(2, '0')}`; return `${f(s)} / ${f(n)}`; }
@@ -28,7 +28,7 @@ class Cine {
       this.el.classList.remove('wait'); }
     const c = this.clip, d = c ? T.i - c.p : 0, slow = c && d > -26 && d < 44 ? .32 : 1; if (this.run && !this.drag) this.acc += dt * this.rate * slow; let n = 0; while (this.acc >= STEP && n++ < 14) { this.acc -= STEP; const w = G.boosting; if (!T.step()) { this.acc = 0; break; } if (G.boosting && !w) G.on('nitro'); } if (n > 13) this.acc = 0;
     if (c ? T.i >= c.b : T.end) { if (c) { this.close(); return false; } if (this.run) { this.run = false; this.look(); } }
-    const cine = this.eye === 1; G.inside = this.eye === 2; G.place(this.run ? this.acc : 0); if (cine) this.shot(G, e, dt); e.draw(lv); if (!c && !this.drag) { this.q.rg.value = T.i; const t = this.time(T.i); if (t !== this.was) this.q.tm.textContent = this.was = t; } return true;
+    const cine = this.eye === 1, q = this.q.km; G.inside = this.eye === 2; G.place(this.run ? this.acc : 0); if (cine) this.shot(G, e, dt); { const v = Math.round(G.v * 3.6); if (v !== this.kmh) { this.kmh = v; q.children[1].textContent = v; q.style.setProperty('--v', clamp(v / 420, 0, 1)); } } e.draw(lv); if (!c && !this.drag) { this.q.rg.value = T.i; const t = this.time(T.i); if (t !== this.was) this.q.tm.textContent = this.was = t; } return true;
   }
   shot(G, e, dt) { // a director: a few steady angles, one after another, cut from one to the next. In corners, loops, garages and on steep ground the camera stays behind the car
     const c = e.cam, h = G.hero.position, W = G.way, z = G.zn, tight = G.loop || G.fr || G.fall || G.resid || W && G.S > W.a - 45 && G.S < W.b + 12 || G.seat && G.seat.visible || z && (z.k === 'coaster' && G.S > z.a - 10 && G.S < z.a + z.len) || G.ents.some(o => o.key === 'gate' && Math.abs(o.a - G.S) < 34);

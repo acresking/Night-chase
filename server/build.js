@@ -1,7 +1,7 @@
 // The rules of the game, taken from the game itself without the picture, so the server can drive a recording again.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), D = process.env.GAME || [path.join(here, '../night-chase'), path.join(here, '../game')].find(d => fs.existsSync(path.join(d, 'index.html')));
-const html = fs.readFileSync(path.join(D, 'index.html'), 'utf8'), skip = /^(words|lang|three\.min|storm|sound|music|samples|ears|tilt|cine|online|game|pad)\.js$/;
+const html = fs.readFileSync(path.join(D, 'index.html'), 'utf8'), skip = /^(words|lang|three\.min|storm|sound|music|samples|ears|tilt|cine|places|online|game|pad)\.js$/;
 const list = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(f => !skip.test(f)), read = f => fs.readFileSync(path.join(D, f), 'utf8'), on = read('online.js');
 const v = /NET_V = '([^']+)'/.exec(on)[1], bad = /RUDE = (\[[\s\S]*?\]);/.exec(on)[1];
 fs.writeFileSync(path.join(here, 'src/rules.js'), `// made by build.js: do not edit

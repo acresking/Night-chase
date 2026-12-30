@@ -129,7 +129,7 @@ const RED = [1, .04, .03], CY = [.15, .85, 1], WARM = [1, .82, .55], BLK = [.018
 /* ---------- shaders ---------- */
 const COMMON = `
 precision highp float;
-uniform float uS,uT,uLv,uBack,uBend;uniform vec4 uCut,uCuq;uniform vec2 uPit;uniform float uGl;uniform vec4 uWay;uniform vec4 uArc,uArq;uniform vec3 uHil[4];uniform float uH0,uHs;uniform vec4 uMood,uBo;uniform vec2 uLand;uniform vec4 uDP[4];uniform vec3 uDC[4];uniform sampler2D tN;
+uniform float uS,uT,uLv,uBack,uBend;uniform vec4 uCut,uCuq;uniform vec2 uPit;uniform float uGl;uniform vec4 uWay;uniform vec4 uArc,uArq;uniform vec3 uHil[4];uniform float uH0,uHs;uniform vec4 uMood,uBo;uniform vec2 uLand;uniform vec4 uDP[4];uniform vec3 uDC[4];uniform sampler2D tN;uniform float uPl[10],uPb;
 float hash(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13+p.y);}
 vec4 cutAt(float z){return uCuq.z>.5&&z<uCut.y-44.?uCuq:uCut;}
 bool wide_(float z){return abs(z-3.)<.5||abs(z-6.)<.5||abs(z-20.5)<1.;}
@@ -196,17 +196,34 @@ void main(){vC=aC;vM=aM;vU=uv;vL=position;vI=vec4(1.);vec3 w;
 #ifndef F_bld
   bool wd=wide_(K.z);if((wd&&abs(iA.x)>10.&&cz<K.x+(iA.y>5.?26.:9.)&&cz>K.y-(iA.y>5.?26.:9.))||(((iA.y>8.2&&iA.y<8.6)||(abs(iA.x)<.01&&iA.y<1.))&&cz<K.x+52.&&cz>K.y))gl_Position=vec4(2.,2.,2.,1.);
 #endif
- }if(iA.w==0.)gl_Position=vec4(2.,2.,2.,1.);}
+ }{float q=(uPb-cz)/48.;int j=int(floor(q));if(j>=0&&j<10){float h=uPl[j],e=1.2;
+#ifdef F_bld
+  e=0.;
+#endif
+  if(h!=0.&&iA.x*sign(h)>9.7&&abs(iA.x)<20.&&abs(fract(q)-.5)*48.<abs(h)+e)gl_Position=vec4(2.,2.,2.,1.);}} // a special place stands here, see places.js
+ if(iA.w==0.)gl_Position=vec4(2.,2.,2.,1.);}
 #endif
 }`;
 const VARY = 'varying vec3 vP,vN,vC,vM,vL,vB;varying vec2 vU;varying vec4 vI;';
 const FR = {
   solid: `uniform sampler2D tD;void main(){vec3 n=normalize(vN),v=normalize(vw(vP,vB));if(dot(n,v)<0.)n=-n;
- vec3 a=vC*vI.rgb*texture2D(tD,vU).rgb;float g=vM.y,e=vM.x;
+ vec2 tu=vU;
+#ifdef PL
+ if(vM.z>3.5)tu.x=fract(tu.x+.25*floor(uT*.2+.01));
+#endif
+ vec3 tx=texture2D(tD,tu).rgb;
+#ifdef PL
+ tx*=tx;
+#endif
+ vec3 a=vC*vI.rgb*tx;float g=vM.y,e=vM.x;
  if(uLv>1.5){vec4 t=texture2D(tN,vL.zy*.31+vL.x*.17);float w=smoothstep(.62,.8,texture2D(tN,vL.xz*.11+.3).a);a*=.78+.4*t.a;a=mix(a,vec3(.1,.085,.07),w*.35*step(e,.01));n=normalize(n+vec3(t.r-.5,t.g-.5,0.)*.1);g*=.8+.3*t.a;}
  vec3 c=lit(vP,n,v,a,g);if(uLv>1.5){float f=.05+.95*pow(clamp(1.-dot(n,v),0.,1.),5.);c+=env(vP,reflect(-v,n))*g*g*(f+.09);}
  float ph=fract(uT*2.6);float fl=vM.z<.5?1.:(vM.z<1.5?step(ph,.5):step(.5,ph))*(.55+.45*step(.5,fract(uT*13.)));
- if(uLv<3.5)c=mix(c,vC*texture2D(tD,vU).rgb*(.55+.3*min(e,1.)),step(.01,e));else c+=vC*texture2D(tD,vU).rgb*e*fl;
+ 
+#ifdef PL
+ fl=vM.z>2.5&&vM.z<3.5?.35+.65*step(.5,fract(uT*.8+vL.z*.9)):1.;
+#endif
+ if(uLv<3.5)c=mix(c,vC*tx*(.55+.3*min(e,1.)),step(.01,e));else c+=vC*tx*e*fl;
  gl_FragColor=vec4(fogged(c,vB),1.);}`,
   bld: `uniform sampler2D tA,tM,tS;void main(){vec3 n=normalize(vN),v=normalize(vw(vP,vB));float side=step(.5,abs(n.x));vec2 q=vec2(side>.5?vL.z*(n.x>0.?-1.:1.):vL.x*(n.z<0.?-1.:1.),vP.y);
  vec2 uv=vec2(q.x/19.2,(q.y-4.6)/25.6);vec3 m=texture2D(tM,uv).rgb;vec3 a,em=vec3(0.);float g=.15;float roof=step(.5,n.y);
@@ -311,7 +328,7 @@ class Engine {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.film });
     r.outputEncoding = THREE.LinearEncoding; r.autoClear = false; r.setPixelRatio(1);
     this.lite = !!opt.lite; this.LV = 6; this.nitro = 0; this.flash = 0; this.back = 48;
-    this.u = { uS: { value: 0 }, uT: { value: 0 }, uLv: { value: 6 }, uBack: { value: 48 }, uBend: { value: 0 }, uCut: { value: new THREE.Vector4() }, uCuq: { value: new THREE.Vector4() }, uPit: { value: new THREE.Vector2() }, uGl: { value: 0 }, uWay: { value: new THREE.Vector4(1, 0, 0, 0) }, uArc: { value: new THREE.Vector4() }, uArq: { value: new THREE.Vector4() }, uMood: { value: new THREE.Vector4() }, uBo: { value: new THREE.Vector4() }, uLand: { value: new THREE.Vector2() }, uHil: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(1e4, 1e4 + 1, 0)) }, uH0: { value: 0 }, uHs: { value: 1 }, uPud: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 1e4, 1, 1)) }, uDP: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -50, 0, 1)) }, uDC: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, tN: { value: noiseTex() }, tD: { value: LOOK.tex(decals) }, tS: { value: LOOK.tex(shops) }, tG: { value: LOOK.tex(signs) }, tR: { value: null }, uRes: { value: new THREE.Vector2() }, uCar: { value: new THREE.Vector3() } };
+    this.u = { uS: { value: 0 }, uT: { value: 0 }, uLv: { value: 6 }, uBack: { value: 48 }, uBend: { value: 0 }, uCut: { value: new THREE.Vector4() }, uCuq: { value: new THREE.Vector4() }, uPit: { value: new THREE.Vector2() }, uGl: { value: 0 }, uWay: { value: new THREE.Vector4(1, 0, 0, 0) }, uArc: { value: new THREE.Vector4() }, uArq: { value: new THREE.Vector4() }, uMood: { value: new THREE.Vector4() }, uBo: { value: new THREE.Vector4() }, uLand: { value: new THREE.Vector2() }, uHil: { value: [0, 1, 2, 3].map(() => new THREE.Vector3(1e4, 1e4 + 1, 0)) }, uH0: { value: 0 }, uHs: { value: 1 }, uPud: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 1e4, 1, 1)) }, uDP: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -50, 0, 1)) }, uDC: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, tN: { value: noiseTex() }, tD: { value: LOOK.tex(decals) }, tS: { value: LOOK.tex(shops) }, tG: { value: LOOK.tex(signs) }, tR: { value: null }, uRes: { value: new THREE.Vector2() }, uCar: { value: new THREE.Vector3() }, uPl: { value: new Array(10).fill(0) }, uPb: { value: 0 } };
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(70, .5, .3, 900); this.mcam = this.cam.clone(); this.detail = []; this.noMirror = []; this.vol = [];
     this.matSolid = this.mat('solid'); this.matSolid.side = THREE.DoubleSide; this.city(); this.fx(); this.post();
   }
