@@ -1,16 +1,16 @@
 {
- "v": "3.5",
+ "v": "3.6",
  "android": {
-  "code": 26,
+  "code": 27,
   "min": 26,
   "file": "night-chase.apk",
-  "size": 573338,
-  "sha256": "5a85280564ddb2577fb1fda6abf12e073f84a49123652c7f15ec67ec0fe92539"
+  "size": 577434,
+  "sha256": "7e9d151fa9f6fcbbe1d906c232cf73b2afb9875f3b06137928126adca6bbd5e7"
  },
  "pc": {
   "shell": 1,
   "file": "windows/update.gz",
-  "sha256": "696111c4677a42a3dcbd6616af2c83d94c38502af98ab4a079d92e76cb28d4ef",
-  "sig": "qtTCd/oNAbeDpTKFYCHj9OEg2MF2NGd59IPcDNPy20eEWABvl575rw0E0T03/o35BTP/GjNqAdPz7YWW60pzUCmDPBIkn8stgfkfB2YqWT9zxN9znOsoYcPBYcGVX1BghBf6CeCfYFsIKpO2Pa55kSWHYaOLCI1Y0Ar4HoAyEyg3ua3nXSpmxTWuWPsMoAkBU+F7HN4PhPh2wG6JeqgqzJvXi7njM0ecwCP3921gVwCz+OyQspE2Ww0oQk3pJcLOwyBQ6XV5JMG0kGSRJCfu2RdY6qFHrTbJrQlz0bFRHNQqYKx1OFz+nQ7r6eSQHo5OVNV3l7RWpCsctG6lbVLCWw=="
+  "sha256": "34e9ab8fca39a9feb626dd66cd61e91192be02ea05b5146c9baed14c2b263873",
+  "sig": "VZZ14ZvzCuyzFA1huFUJtyTJnCn9SO8Q5gB1btl3TJm5vZCZvSKne9qm42jLParjYl4MiK3yzipesC/ywUuhcrxhF0+1qPyfzvzjw+M4mvlF1bMU9CBO2+/PGBdFy0XUSWdLg8+VhrMmaPMSpUjZAOUlZe5XRKvDau2FCHhm8cOKfAUT3Ky2E2T91YHv4mcuRg9kEztj2U8NSaAdrfRq8jQNxUIByjwYz5Z8lDfXi0mKprdG7QQG2CSMMXpg8yWXDTfzsPEYQGUUJajSu3/RKUpNUeUTrAG2FCqDeor62AK2cXBlAIyKmL1Do1u91oVA7gaISAgSkK/5MbhzWVkduw=="
  }
 }
