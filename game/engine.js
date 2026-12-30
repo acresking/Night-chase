@@ -354,6 +354,7 @@ class Engine {
     // pavement, kerb and barrier
     this.inst(new GB().box(1.9, .09, 0, 3.8, .18, 12, [.2, .2, .21], { gloss: .5 }).geo(), both(32, (s, i) => one(s * 7.5, 0, i * 12 + 6, s)), sol);
     this.inst(new GB().box(0, .45, 0, .16, .3, 11.4, [.3, .31, .32], { gloss: .6 }).box(0, .25, -4, .1, .5, .1, BLK).box(0, .25, 4, .1, .5, .1, BLK).box(-.09, .47, 2, .02, .09, .22, [1, .3, .05], { glow: 1.5 }).box(-.09, .47, -3, .02, .09, .22, [1, .3, .05], { glow: 1.5 }).geo(), both(32, (s, i) => one(s * 7.85, .15, i * 12 + 6, s)).filter(q => !Array.from({ length: 6 }, (_, i) => i * 64 + (q[0] > 0 ? 20 : 52)).some(h => Math.abs(h - q[2]) < 8)), sol, D);
+    this.inst(new GB().box(0, .07, 0, 16, .14, 17, [.16, .16, .17], { gloss: .5 }).geo(), both(2, (s, i) => one(s * 19, 0, 184 + i * 192, s)), sol); // the two gaps between the houses have ground too
     // lamps
     const P = [.05, .055, .06]; this.inst(new GB().box(0, 4, 0, .16, 8, .16, P).box(-1, 8, 0, 2.1, .1, .1, P).box(-2.1, 7.93, 0, .8, .1, .3, P).box(-2.1, 7.86, 0, .66, .05, .22, [1, .74, .42], { glow: 16 }).box(0, .5, 0, .3, 1, .3, P).geo(), both(16, (s, i) => one(s * 8.5, 0, i * 24 + (s > 0 ? 0 : 12), s)), sol, D);
     // fire escapes, air conditioners, awnings, pipes

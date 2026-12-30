@@ -97,7 +97,7 @@ const WIDE = { cinema: 1, museum: 1, stadium: 1, planet: 1 }, STEP_ = 48, SEE = 
 window.PLACES = { LOTS, SHOWS };
 Object.assign(Sim.prototype, {
   initCourse() {
-    initCourse.call(this); const e = this.e; if (!e.u.uPl) return; const M = e.mat('solid', 0, { tD: { value: LOOK.tex(sheet) } }, { side: THREE.DoubleSide }); M.defines.PL = 1; this.marks = LOTS.map(f => [-1, 1].map(s => { const l = new Lot(s); f(l); const m = e.mesh(l.done()); m.material = M; m.visible = false; return m; })); this.lotH = LOTS.map(f => WIDE[f.name] ? 23.6 : 7.9);
+    initCourse.call(this); const e = this.e; if (!e.u.uPl) return; const M = e.mat('solid', 0, { tD: { value: LOOK.tex(sheet) } }, { side: THREE.DoubleSide }); M.defines.PL = 1; this.marks = LOTS.map(f => [-1, 1].map(s => { const l = new Lot(s), w = WIDE[f.name] ? 48 : 16; l.b(19, .07, 0, 16, .14, w, [.16, .16, .17], { gloss: .5 }); f(l); const m = e.mesh(l.done()); m.material = M; m.visible = false; return m; })); this.lotH = LOTS.map(f => WIDE[f.name] ? 23.6 : 7.9);
   },
   reset(s) { this.lots = {}; this.lotS = s | 0; return reset.call(this, s); },
   // which place stands on this piece of street: every place once before any comes again, now and then plain houses
